@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Game Day 전광판</title>
+<style>
+*{margin:0}
+html{-webkit-text-size-adjust:100%}
+.btn{display:inline-flex;align-items:center;text-decoration:none}
+#live{opacity:.8}
+@font-face{font-family:"Spoqa Han Sans Neo";font-weight:400;font-display:swap;src:url("fonts/SpoqaHanSansNeo-Regular.woff2") format("woff2")}
+@font-face{font-family:"Spoqa Han Sans Neo";font-weight:500;font-display:swap;src:url("fonts/SpoqaHanSansNeo-Medium.woff2") format("woff2")}
+@font-face{font-family:"Spoqa Han Sans Neo";font-weight:700;font-display:swap;src:url("fonts/SpoqaHanSansNeo-Bold.woff2") format("woff2")}
+/* VOICE occasion, matching the LAPLAY GAME DAY poster on the wall beside it
+   IDEA a scoreboard on a dim monitor: dark ground so white digits carry the most contrast
+   PICTURE the clock in large white digits, with the day's four fixed times as cards underneath
+   COLOUR company navy 0A1C31 ground, white ink, company green 30B566 for accents, darker navy ribbon, blue-grey quiet text
+   TYPE Spoqa Han Sans Neo throughout, the company main font
+   LAYOUT ribbon full width on top, title and clock centred as one block, cards and buttons at the bottom; phone stacks the same */
+:root{color-scheme:dark;--bg:#0a1c31;--deep:#050f1c;--line:#2a3f58;--ink:#fff;--mint:#a9b8c9;--hi:#30b566;--navy:#0a1c31}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Spoqa Han Sans Neo",system-ui,sans-serif;overflow-x:clip}
+.gut{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.led{position:relative;overflow:hidden;background:var(--deep);padding-top:env(safe-area-inset-top,0px)}
+.track{display:flex;width:max-content;white-space:nowrap;will-change:transform;transform:translateX(100vw)}
+.track.run{animation:roll var(--dur,30s) linear 1 forwards}
+.grp{display:flex;align-items:center;padding-block:clamp(10px,1.5vw,20px)}
+.item{font:700 clamp(20px,2.6vw,42px)/1.1 "Spoqa Han Sans Neo",system-ui,sans-serif;color:var(--ink);padding-right:clamp(28px,4vw,64px)}
+.item .by{color:var(--mint);font-size:.62em;margin-left:.5em}
+.item::before{content:"★";font-size:.7em;margin-right:.6em;color:var(--hi)}
+.item.new{color:var(--hi)}
+@keyframes roll{from{transform:translateX(var(--from))}to{transform:translateX(var(--to))}}
+@media(prefers-reduced-motion:reduce){.track.run{animation-duration:calc(var(--dur,30s)*2)}}
+.board{display:grid;grid-template-rows:max-content max-content 1fr max-content;min-height:100%}
+.main{position:relative;display:grid;place-content:center;text-align:center;gap:clamp(4px,.8vh,12px);padding-block:clamp(8px,1.5vh,24px) clamp(24px,7vh,110px)}
+.title{margin:0;font:700 clamp(28px,min(4.4vw,6.4vh),84px)/1.05 "Spoqa Han Sans Neo",system-ui,sans-serif;letter-spacing:-.02em}
+.title small{display:block;font:500 clamp(18px,min(2.4vw,3.6vh),34px)/1.3 "Spoqa Han Sans Neo",system-ui,sans-serif;color:var(--mint);letter-spacing:0;margin-bottom:.15em}
+.phase{margin:clamp(14px,3vh,44px) 0 0;font:700 clamp(22px,min(2.8vw,4vh),42px)/1.2 "Spoqa Han Sans Neo",system-ui,sans-serif;color:var(--hi)}
+.big{font:700 clamp(72px,min(15.5vw,30vh),360px)/1 "Spoqa Han Sans Neo",system-ui,sans-serif;white-space:nowrap}
+.big .ch{display:inline-block;width:.62em;text-align:center}
+.big .ch.c{width:.3em}
+.nb{white-space:nowrap}
+.big.word{font-size:clamp(48px,min(10vw,16vh),150px)}
+.big.urgent{color:var(--hi)}
+.sub{margin:0;font:500 clamp(17px,1.9vw,28px)/1.3 "Spoqa Han Sans Neo",system-ui,sans-serif;color:var(--mint)}
+.sub b{color:var(--ink);font:700 1em "Spoqa Han Sans Neo",system-ui,sans-serif}
+.sched{padding-top:clamp(22px,4vh,56px)}
+.tl{position:relative;width:min(1180px,72vw);margin:0 auto;padding-bottom:clamp(48px,7vh,84px)}
+.rail{height:4px;border-radius:2px;background:#1e3756}
+.rail i{display:block;height:100%;width:0;border-radius:2px;background:var(--hi);transition:width 1s linear}
+.stops{position:absolute;left:0;right:0;top:0}
+.inn{position:absolute;top:-7px;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.inn::before{content:"";display:block;width:18px;height:18px;margin:0 auto 10px;border-radius:50%;background:var(--bg);border:3px solid #3b5576}
+.inn:first-child{transform:none;text-align:left}
+.inn:first-child::before{margin-left:0}
+.inn:last-child{transform:translateX(-100%);text-align:right}
+.inn:last-child::before{margin-right:0}
+.inn .t{font:700 clamp(16px,1.5vw,28px)/1.15 "Spoqa Han Sans Neo",system-ui,sans-serif}
+.inn .l{font:500 clamp(13px,1.05vw,19px)/1.3 "Spoqa Han Sans Neo",system-ui,sans-serif;color:var(--mint)}
+.inn.done::before{background:var(--hi);border-color:var(--hi)}
+.inn.done .t,.inn.done .l{opacity:.45}
+.inn.now::before{border-color:var(--hi);box-shadow:0 0 0 6px rgba(48,181,102,.22)}
+.inn.now .t{color:var(--hi)}
+.inn.now .l{color:var(--ink)}
+.foot{padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+body.idle{cursor:none}
+body.idle .ctl{opacity:0;pointer-events:none}
+.ctl{transition:opacity .4s}
+.qrbox{position:absolute;left:max(4vw,16px);top:clamp(4px,1vh,20px);display:grid;justify-items:center;gap:4px;text-align:center}
+.qrbox .qr{width:clamp(88px,13vh,200px);height:auto;border-radius:8px;margin-bottom:6px}
+.qrbox b{font-size:clamp(14px,1.2vw,24px);line-height:1.2}
+.qrbox span{color:var(--mint);font-size:clamp(12px,.95vw,18px)}
+@media(max-width:760px){.qrbox{display:none}}
+.btns .note{color:var(--mint);font:500 15px "Spoqa Han Sans Neo",system-ui,sans-serif}
+button,.btn{font:700 17px "Spoqa Han Sans Neo",system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover,.btn:hover{border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.go,.btn.go{background:var(--hi);border-color:var(--hi);color:var(--navy)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.cheer{max-width:720px;margin:0 auto;padding-block:32px 48px}
+.cheer h2{font:700 clamp(32px,5vw,44px)/1.1 "Spoqa Han Sans Neo",system-ui,sans-serif;margin:0 0 8px}
+.cheer>p{color:var(--ink);margin:0 0 20px}
+.card{background:var(--ink);color:var(--navy);border-radius:14px;padding:18px;display:grid;gap:12px;margin-bottom:22px}
+label{font:700 17px "Spoqa Han Sans Neo",system-ui,sans-serif}
+textarea,input{width:100%;font:16px "Spoqa Han Sans Neo",system-ui,sans-serif;color:var(--navy);background:#f2f5f9;border:2px solid #c9d3df;border-radius:12px;padding:12px}
+textarea{min-height:88px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--hi)}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.count{font-size:14px;color:#55667a}
+.status{min-height:1.4em;font-size:15px;color:#1f8f4c;font-weight:700;margin:0}
+ul.msgs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.msgs li{display:flex;gap:12px;justify-content:space-between;align-items:center;background:#f2f5f9;border-radius:12px;padding:10px 12px;color:var(--navy)}
+ul.msgs li span{overflow-wrap:anywhere}
+ul.msgs li button{min-height:36px;padding:0 14px;font-size:15px;flex:none;border-color:#c9d3df;color:var(--navy)}
+.empty{color:#55667a;font-size:15px}
+.hint{margin:0;color:#55667a;font-size:14px}
+.formlink{margin:0 0 18px;display:grid;gap:8px;justify-items:start}
+.formlink a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--hi);color:var(--navy);font-weight:700;text-decoration:none}
+.formlink span{color:var(--mint);font-size:14px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tf{display:grid;gap:4px;font:500 14px "Spoqa Han Sans Neo",system-ui,sans-serif}
+.tf input{padding:8px 10px}
+#schedForm button{border-color:#c9d3df;color:var(--navy)}
+#schedForm button.go,.btn.go{border-color:var(--hi);color:var(--navy)}
+@media(max-height:820px){.grp{padding-block:10px}}
+@media(max-width:600px){.tl{width:100%}.inn .l{font-size:12px}.btns{justify-content:center}.btns .note{width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<div id="board" class="board">
+  <div class="led" aria-label="응원 메시지 전광판"><div class="track" id="track"></div></div>
+  <div class="sched gut">
+    <div class="tl"><div class="rail"><i id="fill"></i></div><div class="stops" id="inning"></div></div>
+  </div>
+  <div class="main gut">
+    <div class="qrbox"><svg class="qr" viewBox="-2 -2 33 33" shape-rendering="crispEdges" role="img" aria-label="응원 남기기 구글폼 QR"><rect x="-2" y="-2" width="33" height="33" fill="#fff"/><path d="M0,0h1v1h-1zM1,0h1v1h-1zM2,0h1v1h-1zM3,0h1v1h-1zM4,0h1v1h-1zM5,0h1v1h-1zM6,0h1v1h-1zM8,0h1v1h-1zM10,0h1v1h-1zM11,0h1v1h-1zM12,0h1v1h-1zM15,0h1v1h-1zM16,0h1v1h-1zM19,0h1v1h-1zM20,0h1v1h-1zM22,0h1v1h-1zM23,0h1v1h-1zM24,0h1v1h-1zM25,0h1v1h-1zM26,0h1v1h-1zM27,0h1v1h-1zM28,0h1v1h-1zM0,1h1v1h-1zM6,1h1v1h-1zM8,1h1v1h-1zM11,1h1v1h-1zM14,1h1v1h-1zM15,1h1v1h-1zM17,1h1v1h-1zM18,1h1v1h-1zM20,1h1v1h-1zM22,1h1v1h-1zM28,1h1v1h-1zM0,2h1v1h-1zM2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM6,2h1v1h-1zM9,2h1v1h-1zM11,2h1v1h-1zM12,2h1v1h-1zM13,2h1v1h-1zM14,2h1v1h-1zM15,2h1v1h-1zM19,2h1v1h-1zM20,2h1v1h-1zM22,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM28,2h1v1h-1zM0,3h1v1h-1zM2,3h1v1h-1zM3,3h1v1h-1zM4,3h1v1h-1zM6,3h1v1h-1zM8,3h1v1h-1zM9,3h1v1h-1zM12,3h1v1h-1zM17,3h1v1h-1zM20,3h1v1h-1zM22,3h1v1h-1zM24,3h1v1h-1zM25,3h1v1h-1zM26,3h1v1h-1zM28,3h1v1h-1zM0,4h1v1h-1zM2,4h1v1h-1zM3,4h1v1h-1zM4,4h1v1h-1zM6,4h1v1h-1zM11,4h1v1h-1zM12,4h1v1h-1zM13,4h1v1h-1zM17,4h1v1h-1zM19,4h1v1h-1zM22,4h1v1h-1zM24,4h1v1h-1zM25,4h1v1h-1zM26,4h1v1h-1zM28,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM9,5h1v1h-1zM11,5h1v1h-1zM12,5h1v1h-1zM14,5h1v1h-1zM19,5h1v1h-1zM22,5h1v1h-1zM28,5h1v1h-1zM0,6h1v1h-1zM1,6h1v1h-1zM2,6h1v1h-1zM3,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM23,6h1v1h-1zM24,6h1v1h-1zM25,6h1v1h-1zM26,6h1v1h-1zM27,6h1v1h-1zM28,6h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM12,7h1v1h-1zM13,7h1v1h-1zM14,7h1v1h-1zM17,7h1v1h-1zM18,7h1v1h-1zM0,8h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM9,8h1v1h-1zM11,8h1v1h-1zM12,8h1v1h-1zM13,8h1v1h-1zM14,8h1v1h-1zM15,8h1v1h-1zM18,8h1v1h-1zM19,8h1v1h-1zM22,8h1v1h-1zM25,8h1v1h-1zM27,8h1v1h-1zM28,8h1v1h-1zM1,9h1v1h-1zM4,9h1v1h-1zM5,9h1v1h-1zM8,9h1v1h-1zM9,9h1v1h-1zM10,9h1v1h-1zM12,9h1v1h-1zM18,9h1v1h-1zM19,9h1v1h-1zM20,9h1v1h-1zM22,9h1v1h-1zM23,9h1v1h-1zM24,9h1v1h-1zM28,9h1v1h-1zM0,10h1v1h-1zM1,10h1v1h-1zM3,10h1v1h-1zM4,10h1v1h-1zM5,10h1v1h-1zM6,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM10,10h1v1h-1zM11,10h1v1h-1zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM26,10h1v1h-1zM27,10h1v1h-1zM2,11h1v1h-1zM3,11h1v1h-1zM7,11h1v1h-1zM8,11h1v1h-1zM9,11h1v1h-1zM10,11h1v1h-1zM12,11h1v1h-1zM13,11h1v1h-1zM14,11h1v1h-1zM15,11h1v1h-1zM20,11h1v1h-1zM21,11h1v1h-1zM23,11h1v1h-1zM24,11h1v1h-1zM28,11h1v1h-1zM0,12h1v1h-1zM1,12h1v1h-1zM2,12h1v1h-1zM4,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM11,12h1v1h-1zM12,12h1v1h-1zM15,12h1v1h-1zM16,12h1v1h-1zM17,12h1v1h-1zM19,12h1v1h-1zM21,12h1v1h-1zM25,12h1v1h-1zM26,12h1v1h-1zM1,13h1v1h-1zM9,13h1v1h-1zM10,13h1v1h-1zM13,13h1v1h-1zM15,13h1v1h-1zM17,13h1v1h-1zM19,13h1v1h-1zM22,13h1v1h-1zM26,13h1v1h-1zM27,13h1v1h-1zM28,13h1v1h-1zM0,14h1v1h-1zM1,14h1v1h-1zM4,14h1v1h-1zM5,14h1v1h-1zM6,14h1v1h-1zM8,14h1v1h-1zM10,14h1v1h-1zM14,14h1v1h-1zM16,14h1v1h-1zM17,14h1v1h-1zM19,14h1v1h-1zM20,14h1v1h-1zM21,14h1v1h-1zM24,14h1v1h-1zM26,14h1v1h-1zM27,14h1v1h-1zM28,14h1v1h-1zM2,15h1v1h-1zM8,15h1v1h-1zM9,15h1v1h-1zM10,15h1v1h-1zM13,15h1v1h-1zM15,15h1v1h-1zM16,15h1v1h-1zM18,15h1v1h-1zM19,15h1v1h-1zM21,15h1v1h-1zM22,15h1v1h-1zM24,15h1v1h-1zM27,15h1v1h-1zM0,16h1v1h-1zM1,16h1v1h-1zM2,16h1v1h-1zM3,16h1v1h-1zM6,16h1v1h-1zM11,16h1v1h-1zM12,16h1v1h-1zM18,16h1v1h-1zM20,16h1v1h-1zM21,16h1v1h-1zM24,16h1v1h-1zM25,16h1v1h-1zM27,16h1v1h-1zM5,17h1v1h-1zM7,17h1v1h-1zM10,17h1v1h-1zM11,17h1v1h-1zM12,17h1v1h-1zM13,17h1v1h-1zM18,17h1v1h-1zM20,17h1v1h-1zM23,17h1v1h-1zM25,17h1v1h-1zM26,17h1v1h-1zM27,17h1v1h-1zM0,18h1v1h-1zM2,18h1v1h-1zM3,18h1v1h-1zM5,18h1v1h-1zM6,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM11,18h1v1h-1zM12,18h1v1h-1zM15,18h1v1h-1zM16,18h1v1h-1zM18,18h1v1h-1zM20,18h1v1h-1zM23,18h1v1h-1zM26,18h1v1h-1zM2,19h1v1h-1zM3,19h1v1h-1zM7,19h1v1h-1zM11,19h1v1h-1zM15,19h1v1h-1zM17,19h1v1h-1zM19,19h1v1h-1zM21,19h1v1h-1zM22,19h1v1h-1zM24,19h1v1h-1zM26,19h1v1h-1zM1,20h1v1h-1zM2,20h1v1h-1zM3,20h1v1h-1zM4,20h1v1h-1zM6,20h1v1h-1zM8,20h1v1h-1zM10,20h1v1h-1zM12,20h1v1h-1zM13,20h1v1h-1zM15,20h1v1h-1zM16,20h1v1h-1zM18,20h1v1h-1zM20,20h1v1h-1zM21,20h1v1h-1zM22,20h1v1h-1zM23,20h1v1h-1zM24,20h1v1h-1zM25,20h1v1h-1zM26,20h1v1h-1zM8,21h1v1h-1zM9,21h1v1h-1zM10,21h1v1h-1zM13,21h1v1h-1zM14,21h1v1h-1zM16,21h1v1h-1zM17,21h1v1h-1zM20,21h1v1h-1zM24,21h1v1h-1zM25,21h1v1h-1zM26,21h1v1h-1zM27,21h1v1h-1zM28,21h1v1h-1zM0,22h1v1h-1zM1,22h1v1h-1zM2,22h1v1h-1zM3,22h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM10,22h1v1h-1zM12,22h1v1h-1zM13,22h1v1h-1zM16,22h1v1h-1zM17,22h1v1h-1zM19,22h1v1h-1zM20,22h1v1h-1zM22,22h1v1h-1zM24,22h1v1h-1zM25,22h1v1h-1zM27,22h1v1h-1zM0,23h1v1h-1zM6,23h1v1h-1zM8,23h1v1h-1zM9,23h1v1h-1zM11,23h1v1h-1zM15,23h1v1h-1zM18,23h1v1h-1zM19,23h1v1h-1zM20,23h1v1h-1zM24,23h1v1h-1zM25,23h1v1h-1zM27,23h1v1h-1zM0,24h1v1h-1zM2,24h1v1h-1zM3,24h1v1h-1zM4,24h1v1h-1zM6,24h1v1h-1zM9,24h1v1h-1zM14,24h1v1h-1zM15,24h1v1h-1zM16,24h1v1h-1zM17,24h1v1h-1zM20,24h1v1h-1zM21,24h1v1h-1zM22,24h1v1h-1zM23,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM27,24h1v1h-1zM0,25h1v1h-1zM2,25h1v1h-1zM3,25h1v1h-1zM4,25h1v1h-1zM6,25h1v1h-1zM8,25h1v1h-1zM9,25h1v1h-1zM10,25h1v1h-1zM11,25h1v1h-1zM14,25h1v1h-1zM15,25h1v1h-1zM16,25h1v1h-1zM18,25h1v1h-1zM19,25h1v1h-1zM20,25h1v1h-1zM21,25h1v1h-1zM23,25h1v1h-1zM24,25h1v1h-1zM25,25h1v1h-1zM28,25h1v1h-1zM0,26h1v1h-1zM2,26h1v1h-1zM3,26h1v1h-1zM4,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM11,26h1v1h-1zM12,26h1v1h-1zM13,26h1v1h-1zM16,26h1v1h-1zM23,26h1v1h-1zM26,26h1v1h-1zM28,26h1v1h-1zM0,27h1v1h-1zM6,27h1v1h-1zM10,27h1v1h-1zM12,27h1v1h-1zM13,27h1v1h-1zM14,27h1v1h-1zM15,27h1v1h-1zM16,27h1v1h-1zM18,27h1v1h-1zM20,27h1v1h-1zM22,27h1v1h-1zM25,27h1v1h-1zM27,27h1v1h-1zM0,28h1v1h-1zM1,28h1v1h-1zM2,28h1v1h-1zM3,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM8,28h1v1h-1zM10,28h1v1h-1zM11,28h1v1h-1zM12,28h1v1h-1zM15,28h1v1h-1zM17,28h1v1h-1zM18,28h1v1h-1zM19,28h1v1h-1zM20,28h1v1h-1zM27,28h1v1h-1z" fill="#0a1c31"/></svg><b>QR로 응원 남기기</b><span>로그인 없이 바로</span></div>
+    <h1 class="title"><small>라플레이 메인홈 개편</small>GAME DAY</h1>
+    <p class="phase" id="phase">불러오는 중</p>
+    <div class="big" id="big">--:--:--</div>
+    <p class="sub" id="sub">12/8(화) 5층 Re:LAB</p>
+  </div>
+  <div class="foot gut">
+    <div class="btns">
+      <span class="note"><span id="note">2026년 12월 8일 (화) 09:00 ~ 18:00 · 5F Re:LAB</span> <span id="live"></span></span>
+      <span class="ctl">
+        <a class="btn go" href="https://forms.gle/codttaBbpYxLwkD79" target="_blank" rel="noopener">응원 남기기</a>
+        <button type="button" id="fs">전체 화면</button>
+      </span>
+    </div>
+  </div>
+</div>
+<script>
+{
+const SHEET = "1ttHMiO7zl2CMVdN1nkVAeyDUHqZLW-E1VgcuMxE-UQk";
+const GID_CHEERS = "975986547", GID_CONFIG = "812345";
+const POLL_MS = 30000;
+const KST = 9 * 3600e3;
+const DEF = { date: "2026-12-08", start: "09:00", lunch: "12:00", lunchEnd: "13:00", check: "14:00", checkEnd: "14:30", end: "18:00" };
+const KEYS = ["start", "lunch", "lunchEnd", "check", "checkEnd", "end"];
+const LABEL_KEY = { "날짜": "date", "시작": "start", "점심 시작": "lunch", "점심 끝": "lunchEnd", "중간 점검 시작": "check", "중간 점검 끝": "checkEnd", "제출": "end" };
+let S = Object.assign({}, DEF);
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+
+/* 시간·날짜 입력을 너그럽게 읽기: 9:30, 09:30, 오후 2:00, 14:00:00 / 2026-12-08, 2026. 12. 8 */
+function normTime(v) {
+  const m = /(오전|오후)?\s*(\d{1,2}):(\d{2})/.exec(String(v || ""));
+  if (!m) return null;
+  let h = Number(m[2]);
+  if (m[1] === "오후" && h < 12) h += 12;
+  if (m[1] === "오전" && h === 12) h = 0;
+  if (h > 23 || Number(m[3]) > 59) return null;
+  return pad(h) + ":" + m[3];
+}
+function normDate(v) {
+  const m = /(\d{4})\D+(\d{1,2})\D+(\d{1,2})/.exec(String(v || ""));
+  return m ? m[1] + "-" + pad(m[2]) + "-" + pad(m[3]) : null;
+}
+function validSched(o) {
+  if (!o || !o.date || !KEYS.every(k => o[k])) return false;
+  return KEYS.every((k, i) => i === 0 || o[k] > o[KEYS[i - 1]]);
+}
+const dayUTC = () => { const [y, m, d] = S.date.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+const ts = hm => { const [h, mi] = hm.split(":").map(Number); return dayUTC() + (h * 60 + mi) * 60e3 - KST; };
+let offset = 0;
+const now = () => Date.now() + offset;
+const hms = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s % 3600 / 60)) + ":" + pad(s % 60); };
+const WD = ["일", "월", "화", "수", "목", "금", "토"];
+const dayText = () => { const d = new Date(dayUTC()); return d.getUTCFullYear() + "년 " + (d.getUTCMonth() + 1) + "월 " + d.getUTCDate() + "일 (" + WD[d.getUTCDay()] + ")"; };
+const shortDay = () => { const d = new Date(dayUTC()); return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + "(" + WD[d.getUTCDay()] + ")"; };
+const INN = [["start", "시작"], ["lunch", "점심"], ["check", "중간 점검"], ["end", "제출"]];
+
+function applySched() {
+  const t0 = ts(S.start), span = ts(S.end) - t0;
+  $("inning").innerHTML = INN.map((x, i) => '<div class="inn" id="inn' + i + '" style="left:' + ((ts(S[x[0]]) - t0) / span * 100).toFixed(2) + '%"><div class="t">' + S[x[0]] + '</div><div class="l">' + x[1] + "</div></div>").join("");
+  $("note").textContent = dayText() + " " + S.start + " ~ " + S.end + " · 5F Re:LAB";
+  tick();
+}
+function setBig(t) {
+  const big = $("big");
+  if (/^[0-9:D-]+$/.test(t)) { big.classList.remove("word"); big.innerHTML = [...t].map(c => '<span class="ch' + (c === ":" || c === "-" ? " c" : "") + '">' + c + "</span>").join(""); }
+  else { big.classList.add("word"); big.textContent = t; }
+}
+function tick() {
+  const n = now();
+  const big = $("big"), phase = $("phase"), sub = $("sub");
+  const T = {}; KEYS.forEach(k => T[k] = ts(S[k]));
+  big.classList.remove("urgent");
+  phase.style.visibility = "";
+  if (n < T.start - 6 * 3600e3) {
+    const day = Math.round((dayUTC() - Math.floor((n + KST) / 864e5) * 864e5) / 864e5);
+    phase.textContent = "Game Day까지";
+    setBig(day > 0 ? "D-" + day : "D-DAY");
+    sub.innerHTML = "시작까지 <b>" + Math.floor((T.start - n) / 864e5) + "일 " + hms((T.start - n) % 864e5) + "</b>";
+  } else if (n < T.end) {
+    const segs = [
+      [-Infinity, T.start, "시작까지", T.start, shortDay() + " 5층 Re:LAB"],
+      [T.start, T.lunch, "점심까지", T.lunch],
+      [T.lunch, T.lunchEnd, "", 0, S.lunchEnd + "에 다시 시작해요", "점심 시간"],
+      [T.lunchEnd, T.check, "중간 점검까지", T.check],
+      [T.check, T.checkEnd, "", 0, S.checkEnd + "까지 조별로 진행자와 점검해요", "중간 점검"],
+      [T.checkEnd, T.end, "제출까지", T.end, S.end + " 공식 제출"]
+    ];
+    const g = segs.find(x => n >= x[0] && n < x[1]);
+    phase.textContent = g[2];
+    if (g[5]) { phase.style.visibility = "hidden"; setBig(g[5]); }
+    else { setBig(hms(g[3] - n)); if (g[3] - n < 10 * 60e3) big.classList.add("urgent"); }
+    if (g[4]) sub.textContent = g[4];
+    else sub.innerHTML = S.end + " 제출까지 <b>" + hms(T.end - n) + "</b>";
+  } else {
+    phase.textContent = S.end + " 공식 제출 완료";
+    setBig("수고하셨습니다");
+    sub.textContent = "최종 링크는 내일 아침까지 다듬어 제출해 주세요";
+  }
+  const ends = [T.start, T.lunchEnd, T.checkEnd, T.end];
+  const cur = ends.findIndex(e => n < e);
+  INN.forEach((x, i) => {
+    const el = $("inn" + i);
+    if (!el) return;
+    el.classList.toggle("done", n >= ends[i]);
+    el.classList.toggle("now", i === cur);
+  });
+  $("fill").style.width = Math.min(100, Math.max(0, (n - T.start) / (T.end - T.start) * 100)) + "%";
+}
+
+/* 응원 띠배너: 덜 나온 응원부터 8개씩 */
+const DEFAULT = [{ text: "응원 메시지를 기다리고 있어요", from: "" }, { text: "왼쪽 위 QR로 한마디 남겨 주세요", from: "" }];
+let all = [];
+const shown = new Map();
+const OPENED = Date.now();
+const cnt = m => shown.get(m.key) || 0;
+let passDefault = true;
+function nextPass() {
+  const list = all.length ? all.slice().sort((x, y) => cnt(x) - cnt(y) || y.at - x.at).slice(0, 8) : DEFAULT;
+  passDefault = !all.length;
+  const grp = document.createElement("div");
+  grp.className = "grp";
+  list.forEach(m => {
+    const s = document.createElement("span");
+    s.className = "item" + (m.key && !cnt(m) && m.at > OPENED ? " new" : "");
+    s.textContent = m.text;
+    if (m.from) { const b = document.createElement("span"); b.className = "by"; b.textContent = m.from; s.appendChild(b); }
+    grp.appendChild(s);
+    if (m.key) shown.set(m.key, cnt(m) + 1);
+  });
+  const track = $("track");
+  track.classList.remove("run");
+  track.replaceChildren(grp);
+  const W = window.innerWidth;
+  const base = [...grp.children];
+  for (let k = 0; base.length && grp.scrollWidth < W * 1.2 && k < 12; k++) base.forEach(el => { const c = el.cloneNode(true); c.classList.remove("new"); grp.appendChild(c); });
+  const w = grp.scrollWidth;
+  track.style.setProperty("--from", W + "px");
+  track.style.setProperty("--to", -w + "px");
+  track.style.setProperty("--dur", Math.max(8, (W + w) / 150) + "s");
+  void track.offsetWidth;
+  track.classList.add("run");
+}
+$("track").addEventListener("animationend", nextPass);
+
+/* 구글 시트 읽기 (gviz JSONP: 시트가 '링크가 있는 모든 사용자 보기'면 로그인 없이 읽힘) */
+let seq = 0;
+function gviz(gid) {
+  return new Promise((resolve, reject) => {
+    const cb = "__gd" + (++seq);
+    const el = document.createElement("script");
+    const timer = setTimeout(() => { cleanup(); reject(new Error("timeout")); }, 15000);
+    function cleanup() { clearTimeout(timer); delete window[cb]; el.remove(); }
+    window[cb] = res => { cleanup(); res && res.status !== "error" && res.table ? resolve(res.table) : reject(new Error("sheet error")); };
+    el.onerror = () => { cleanup(); reject(new Error("load error")); };
+    el.src = "https://docs.google.com/spreadsheets/d/" + SHEET + "/gviz/tq?gid=" + gid + "&headers=1&tqx=responseHandler:" + cb + "&_=" + Date.now();
+    document.head.appendChild(el);
+  });
+}
+const cell = (r, i) => { const c = r && r.c && r.c[i]; return c ? (c.f != null ? String(c.f) : c.v != null ? String(c.v) : "") : ""; };
+function cellTime(r, i) {
+  const c = r && r.c && r.c[i];
+  const m = c && /Date\((\d+),(\d+),(\d+),(\d+),(\d+),(\d+)/.exec(String(c.v));
+  return m ? Date.UTC(+m[1], +m[2], +m[3], +m[4], +m[5], +m[6]) - KST : 0;
+}
+async function loadCheers() {
+  const t = await gviz(GID_CHEERS);
+  const next = [];
+  (t.rows || []).forEach((r, i) => {
+    if (cell(r, 3).trim()) return; /* 숨김 칸에 뭐라도 쓰면 뺀다 */
+    const raw = cell(r, 1).trim();
+    if (!raw) return;
+    const text = raw.length > 40 ? raw.slice(0, 39) + "…" : raw;
+    const from = cell(r, 2).trim().slice(0, 14);
+    const at = cellTime(r, 0) || i + 1;
+    next.push({ text, from, at, key: cell(r, 0) + "|" + raw });
+  });
+  all = next.sort((a, b) => a.at - b.at);
+  $("live").textContent = "· 응원 " + all.length + "개";
+  if (passDefault && all.length) nextPass();
+}
+async function loadConfig() {
+  const t = await gviz(GID_CONFIG);
+  const o = {};
+  (t.rows || []).forEach(r => {
+    const k = LABEL_KEY[cell(r, 0).trim()];
+    if (!k) return;
+    o[k] = k === "date" ? normDate(cell(r, 1)) : normTime(cell(r, 1));
+  });
+  const nextS = validSched(o) ? o : Object.assign({}, DEF);
+  if (JSON.stringify(nextS) !== JSON.stringify(S)) { S = nextS; applySched(); }
+}
+async function poll() {
+  const r = await Promise.allSettled([loadCheers(), loadConfig()]);
+  if (r[0].status === "rejected") $("live").textContent = "· 응원을 불러오지 못했어요";
+}
+
+/* 화면 동작 */
+function route() {
+  offset = location.hash === "#preview" ? ts("13:20") - Date.now() : 0;
+  tick();
+}
+$("fs").onclick = () => { const d = document.documentElement; const f = d.requestFullscreen || d.webkitRequestFullscreen; if (f) Promise.resolve(f.call(d)).catch(() => {}); };
+window.addEventListener("hashchange", route);
+let idleT = 0;
+function wake() {
+  document.body.classList.remove("idle");
+  clearTimeout(idleT);
+  idleT = setTimeout(() => document.body.classList.add("idle"), 3000);
+}
+["mousemove", "pointerdown", "keydown", "touchstart"].forEach(ev => window.addEventListener(ev, wake, { passive: true }));
+
+applySched();
+route();
+nextPass();
+wake();
+setInterval(tick, 250);
+poll();
+setInterval(poll, POLL_MS);
+}
+</script>
+</body>
+</html>
