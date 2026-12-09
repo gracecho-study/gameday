@@ -322,9 +322,9 @@ add("quotes", "navy", `<div class="wrap full">
 /* 7 사진: 오후 */
 add("photo", "navy", photo(P.making));
 
-/* 8 추신 */
+/* 8 막힌 순간 */
 add("ps-s", "off", `<div class="wrap full">
-  <h2 class="big rv">${lines("그리고 추신,\n여기서는\n조금 막혔어요")}</h2>
+  <h2 class="big rv">${lines("여기서는\n조금 막혔어요")}</h2>
   ${DATA.blocks.map(g=>`<div class="ps fade rv"><div class="h"><span class="tag">${esc(g.tag)}</span><span class="n">${g.items.length}명</span></div>${g.items.map(t=>`<p>${esc(t)}</p>`).join("")}</div>`).join("")}</div>`);
 
 /* 8-1 사진: 마지막 화면 */
