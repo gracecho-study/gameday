@@ -21,16 +21,17 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--desk);-webkit-text-size-adjust:100%}
-body{font-family:var(--sans);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--sans);color:var(--ink);overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* 종이 결 */
 .grain{position:relative}
-.grain:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .18  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");mix-blend-mode:multiply;opacity:.55;border-radius:inherit}
+.grain:after,.scene.grain>.stage:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .18  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");opacity:.55;border-radius:inherit}
+.scene.grain:after{content:none}
 .desk{background:radial-gradient(120% 80% at 50% 20%,var(--desk2),var(--desk))}
 /* 진행 막대 */
 #bar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;gap:3px;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;pointer-events:none}
 #bar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden;position:relative}
-#bar i b{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(var(--f,0))}
+#bar i b{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(0)}
 #bar.light i{background:rgba(31,28,23,.15)}#bar.light i b{background:var(--ink)}
 .preview{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:60;background:#fff3c4;color:#5a4a00;font-size:11px;padding:5px 10px;border-radius:12px}
 /* 장면 공통 */
@@ -79,7 +80,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ===== 1. 접힌 편지 ===== */
 .fold{width:min(88vw,380px);perspective:1400px;position:relative}
-.panel{background:var(--paper);padding:22px 24px;min-height:150px;position:relative;transform-style:preserve-3d;backface-visibility:hidden}
+.panel{background:var(--paper);padding:22px 24px;min-height:150px;position:relative;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform}
 .panel.p1{transform-origin:bottom;border-radius:3px 3px 0 0}
 .panel.p3{transform-origin:top;border-radius:0 0 3px 3px}
 .panel:before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,var(--sh,0)),rgba(0,0,0,0));pointer-events:none}
@@ -136,7 +137,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wall{background:#e7dcc6}
 .wall .head{position:absolute;top:calc(env(safe-area-inset-top) + 44px);left:22px;right:22px;font-family:var(--hand);font-size:clamp(38px,11vw,48px);line-height:1.05;color:var(--ink);z-index:2}
 .wall .head span{display:block;font-size:22px;color:var(--ink2);margin-top:6px}
-.memo{position:absolute;width:min(70vw,270px);padding:20px 18px 18px;background:#fff9e8;box-shadow:0 10px 24px rgba(60,40,10,.18);font-family:var(--hand);font-size:24px;line-height:1.35;color:var(--ink);will-change:transform,opacity}
+.memo{position:absolute;width:min(70vw,270px);opacity:0;padding:20px 18px 18px;background:#fff9e8;box-shadow:0 10px 24px rgba(60,40,10,.18);font-family:var(--hand);font-size:24px;line-height:1.35;color:var(--ink);will-change:transform,opacity}
 .memo:before{content:"";position:absolute;top:-10px;left:50%;width:76px;height:20px;margin-left:-38px;background:rgba(47,174,98,.42);transform:rotate(-4deg)}
 .memo.y{background:#fff3b8}.memo.g{background:#e3f4e6}.memo.p{background:#fbe6dc}
 
@@ -444,11 +445,14 @@ function countUp(el){
 
 /* 봉투 열기 */
 const cover = secs[0];
+let userMoved = false;
+["touchstart","wheel","keydown"].forEach(ev => addEventListener(ev, () => { userMoved = true; }, { passive: true }));
 function openEnvelope(){
   if (cover.classList.contains("opened")) return;
   cover.classList.add("opened");
   if (navigator.vibrate) navigator.vibrate(18);
-  setTimeout(()=> window.scrollTo({ top: secs[1].offsetTop, behavior: "smooth" }), 1500);
+  userMoved = false;
+  setTimeout(()=> { if (!userMoved && scrollY < secs[1].offsetTop - 10) window.scrollTo({ top: secs[1].offsetTop, behavior: "smooth" }); }, 1500);
 }
 $(".seal", cover).addEventListener("click", openEnvelope);
 
@@ -479,50 +483,68 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 }), { threshold: .3 });
 secs.forEach(s => io.observe(s));
 
-/* 스크롤에 묶인 움직임 */
+/* 스크롤에 묶인 움직임
+   - 위치·높이는 미리 재 두고(매 프레임 레이아웃 계산 안 함), transform·opacity만 바꾼다
+   - 애니메이션은 실제 스크롤을 살짝 늦게 따라간다(스크럽 보간): 손가락의 튐이 걸러져 부드럽다
+   - 화면 높이 기준은 장면 높이와 같은 100svh로 통일(주소창이 접혀도 어긋나지 않게) */
 const unfold = $(".unfold"), panels = $$(".panel", unfold), words = $$("[data-w]", unfold);
 const score = $(".score"), srows = $$(".srow", score), bignum = $(".bignum", score);
 const wall = $(".wall"), memos = $$(".memo", wall);
 const flow = $(".flow"), lanes = $$(".lane", flow);
-let ticking = false;
-function progress(s){ const r = s.getBoundingClientRect(), len = s.offsetHeight - innerHeight; return len > 0 ? clamp(-r.top/len) : clamp(1 - r.top/innerHeight); }
-function frame(){
-  ticking = false;
-  const vh = innerHeight, y = scrollY;
+const bars = $$("#bar b"), bar = $("#bar");
+const iU = secs.indexOf(unfold), iS = secs.indexOf(score), iW = secs.indexOf(wall), iF = secs.indexOf(flow);
+const LIGHT = secs.map(s => s.matches(".score,.wall,.ps,.cards"));
+memos.forEach(m => { m.style.left = m.dataset.x + "vw"; m.style.top = m.dataset.y + "%"; });
+const rowEnv = srows.map(r => $$("i", r));
+const probe = document.createElement("div");
+probe.style.cssText = "position:absolute;top:0;left:0;width:1px;height:100svh;visibility:hidden;pointer-events:none";
+document.body.appendChild(probe);
+let VH = innerHeight, geo = [];
+function measure(){ VH = probe.offsetHeight || innerHeight; geo = secs.map(s => ({ top: s.offsetTop, h: s.offsetHeight })); }
+function prog(i, y){ const g = geo[i], len = g.h - VH; return len > 1 ? clamp((y - g.top)/len) : clamp(1 - (g.top - y)/VH); }
+let lastLight = null;
+function render(y, realY){
   // 진행 막대
   let cur = 0;
-  secs.forEach((s,i) => { const top = s.offsetTop, h = Math.max(s.offsetHeight, vh); const f = clamp((y + vh*.5 - top)/h); $$("#bar b")[i].style.setProperty("--f", f); if (f > 0) cur = i; });
-  $("#bar").classList.toggle("light", secs[cur].matches(".score,.wall,.ps,.cards"));
+  geo.forEach((g,i) => { const f = clamp((y + VH*.5 - g.top)/Math.max(g.h, VH)); bars[i].style.transform = `scaleX(${f})`; if (f > 0) cur = i; });
+  if (LIGHT[cur] !== lastLight) { lastLight = LIGHT[cur]; bar.classList.toggle("light", lastLight); }
   // 봉투: 스크롤로 내려도 열림
-  if (y > vh*.25) cover.classList.add("opened");
+  if (realY > VH*.25) cover.classList.add("opened");
   // 편지 펼치기
-  const pu = progress(unfold);
-  const a = clamp(pu/0.35), b = clamp((pu-0.35)/0.35);
+  const pu = prog(iU, y), a = clamp(pu/0.4), b = clamp((pu-0.4)/0.4);
   panels[0].style.transform = `rotateX(${-178*(1-a)}deg)`; panels[0].style.setProperty("--sh", (.25*(1-a)).toFixed(3));
   panels[2].style.transform = `rotateX(${178*(1-b)}deg)`; panels[2].style.setProperty("--sh", (.25*(1-b)).toFixed(3));
   panels[0].style.opacity = a > .02 ? 1 : 0; panels[2].style.opacity = b > .02 ? 1 : 0;
-  const shown = Math.floor(clamp((pu-0.12)/0.75) * (words.length + .99));
+  const shown = Math.floor(clamp((pu-0.08)/0.8) * (words.length + .99));
   words.forEach((w,i) => w.classList.toggle("on", i < shown));
   // 점수: 진입하면 숫자, 스크롤로 봉투 채우기
-  const ps = progress(score);
+  const ps = prog(iS, y);
   if (ps > 0.05 && !bignum.dataset.done) { countUp(bignum); bignum.addEventListener("counted", () => { score.classList.add("stamped"); $(".col", score).classList.add("shake"); }, { once: true }); }
-  srows.forEach((r,k) => { const on = +r.dataset.on, n = Math.floor(clamp((ps - 0.15 - k*0.08)/0.35) * 10); $$("i", r).forEach((el,j) => el.classList.toggle("on", j < Math.min(on, n))); });
+  srows.forEach((r,k) => { const on = +r.dataset.on, n = Math.floor(clamp((ps - 0.1 - k*0.08)/0.4) * 10); rowEnv[k].forEach((el,j) => el.classList.toggle("on", j < Math.min(on, n))); });
   // 메모 날아오기
-  const pw = progress(wall), n = memos.length;
+  const pw = prog(iW, y), n = memos.length, span = 0.85/n;
   memos.forEach((m,i) => {
-    const t = clamp((pw - 0.05 - i*(0.7/n)) / (0.7/n));
-    const x = +m.dataset.x, yy = +m.dataset.y, r = +m.dataset.r;
-    m.style.left = x + "vw"; m.style.top = yy + "%";
-    m.style.transform = `translate(${(1-t)*(i%2?60:-60)}vw, ${(1-t)*40}vh) rotate(${r + (1-t)*(i%2?25:-25)}deg) scale(${.9+.1*t})`;
+    const t = clamp((pw - 0.03 - i*span) / span), e = 1 - Math.pow(1 - t, 3), r = +m.dataset.r;
+    m.style.transform = `translate3d(${(1-e)*(i%2?60:-60)}vw, ${(1-e)*40}vh, 0) rotate(${r + (1-e)*(i%2?25:-25)}deg) scale(${.9+.1*e})`;
     m.style.opacity = t > 0 ? 1 : 0;
   });
   // 흐르는 글자
-  const pf = progress(flow);
-  lanes.forEach((l,i) => { const d = +l.dataset.dir; l.style.transform = `translateX(${d > 0 ? -60 + pf*45 : -10 - pf*45}%)`; });
+  const pf = prog(iF, y);
+  lanes.forEach(l => { const d = +l.dataset.dir; l.style.transform = `translate3d(${d > 0 ? -60 + pf*45 : -10 - pf*45}%,0,0)`; });
 }
-addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
-addEventListener("resize", frame);
-frame();
+let sy = scrollY, raf = 0, last = 0;
+function loop(now){
+  const ty = scrollY, dt = last ? Math.min(64, now - last) : 16.7; last = now;
+  sy += (ty - sy) * (1 - Math.pow(1 - 0.16, dt/16.7));
+  if (Math.abs(ty - sy) < 0.5) sy = ty;
+  render(sy, ty);
+  if (sy !== ty) raf = requestAnimationFrame(loop); else { raf = 0; last = 0; }
+}
+const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+addEventListener("scroll", kick, { passive: true });
+addEventListener("resize", () => { measure(); kick(); });
+addEventListener("load", () => { measure(); kick(); });
+measure(); render(sy, sy);
 </script>
 </body>
 </html>
