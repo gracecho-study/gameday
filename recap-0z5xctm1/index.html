@@ -302,7 +302,7 @@ add("photo", "navy", photo(P.morning));
 /* 5 만족도 */
 const s0 = DATA.scores[0].values, again = DATA.scores[1].values;
 const againPct = Math.round(again.filter(v=>v>=4).length/again.length*100);
-add("score", "off", `<div class="wrap full">
+add("score", "navy", `<div class="wrap full">
   <p class="eyebrow rv"><span class="ln"><span>게임데이 전반 만족도</span></span></p>
   <div class="mega rv" data-act="score"><span data-c="${mean(s0).toFixed(1)}" data-dec="1">0</span><small>/ 5</small></div>
   <div><span class="pill fade rv" style="--d:.9s">또 참여하고 싶어요 ${againPct}%</span></div>
@@ -319,7 +319,7 @@ add("quotes", "navy", `<div class="wrap full">
 add("photo", "navy", photo(P.making));
 
 /* 8 막힌 순간 */
-add("ps-s", "off", `<div class="wrap full">
+add("ps-s", "navy", `<div class="wrap full">
   <h2 class="big rv">${lines("여기서는\n조금 막혔어요")}</h2>
   ${DATA.blocks.map(g=>`<div class="ps fade rv"><div class="h"><span class="tag">${esc(g.tag)}</span><span class="n">${g.items.length}명</span></div>${g.items.map(t=>`<p>${esc(t)}</p>`).join("")}</div>`).join("")}</div>`);
 
