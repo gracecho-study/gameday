@@ -289,9 +289,9 @@ add("letter", "navy", `<div class="wrap full">
 const stat = (n, unit, lab) => `<div class="stat rv fade"><b class="num"><span data-c="${n}">0</span><small>${unit}</small></b><span class="lab">${lab}</span></div>`;
 add("stats", "navy", `<div class="wrap full">
   <p class="eyebrow rv"><span class="ln"><span>숫자로 본 하루</span></span></p>
-  ${stat(hrs, "시간", `${DATA.start}<br>→ ${DATA.end}`)}
-  ${stat(DATA.participants, "명", "참여")}
-  ${stat(DATA.teams, "개 조", "조마다<br>홈 화면 시안 1개")}</div>`);
+  ${stat(DATA.teams, "개의 홈을", "")}
+  ${stat(hrs, "시간 동안", `${DATA.start}<br>→ ${DATA.end}`)}
+  ${stat(DATA.participants, "명이 함께", "")}</div>`);
 
 /* 4 사진: 아침 */
 add("photo", "navy", photo(P.morning));
