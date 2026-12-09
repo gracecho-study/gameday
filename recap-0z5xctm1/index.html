@@ -35,8 +35,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #bar.light i{background:rgba(31,28,23,.15)}#bar.light i b{background:var(--ink)}
 .preview{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:60;background:#fff3c4;color:#5a4a00;font-size:11px;padding:5px 10px;border-radius:12px}
 /* 장면 공통 */
-.scene{position:relative}
-.stage{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 22px 40px}
+.scene{position:relative;background:none!important}
+#bg{position:fixed;inset:0;z-index:-1;background-color:var(--desk);transition:background-color .7s ease}
+#bg:after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 20%,var(--desk2),transparent 70%);opacity:var(--g,1);transition:opacity .7s ease}
+.stage{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 22px 40px}
 .short .stage{position:relative}
 .col{width:100%;max-width:400px;position:relative}
 .ink-hand{font-family:var(--hand);color:var(--ink)}
@@ -86,7 +88,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .panel:before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,var(--sh,0)),rgba(0,0,0,0));pointer-events:none}
 .panel p{font-family:var(--hand);font-size:clamp(24px,6.6vw,28px);line-height:1.45;color:var(--ink)}
 .panel .w{opacity:0;transition:opacity .5s}
-.panel .w.on{opacity:1}
+.unfold.in .panel .w{opacity:1}
+.unfold .p1{transform:rotateX(-178deg);opacity:0}
+.unfold .p3{transform:rotateX(178deg);opacity:0}
+.unfold.in .p1{transform:none;opacity:1;transition:transform 1s cubic-bezier(.3,.7,.3,1) .25s,opacity 0s .25s}
+.unfold.in .p3{transform:none;opacity:1;transition:transform 1s cubic-bezier(.3,.7,.3,1) 1.05s,opacity 0s 1.05s}
 .panel .sign{text-align:right;margin-top:6px}
 .lined{background-image:repeating-linear-gradient(transparent 0 39px,rgba(93,85,74,.18) 39px 40px);background-position:0 12px}
 
@@ -234,6 +240,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <body>
 <div id="bar"></div>
 <div class="preview" id="preview" hidden>미리보기 · 예시 응답이에요</div>
+<div id="bg"></div>
 <div id="app"></div>
 <script>
 /* ===== 응답 데이터: 회고 폼 응답을 받으면 이 부분만 바꾼다 ===== */
@@ -311,7 +318,7 @@ add("desk unfold", 1.6, `
     <div class="panel p2 lined grain"><p data-w>5층 Re:LAB에 열 명이 모였어요.</p><p data-w>하루 동안 홈 화면 두 개를 만들고,</p></div>
     <div class="panel p3 lined grain"><p data-w>그날 느낀 것을 한 통에 모았어요.</p><p class="sign" data-w>게임데이 진행자 드림</p></div>
   </div>
-  <div class="cap pop">스크롤하면 편지가 펼쳐져요</div>`);
+`);
 
 /* 2 탑승권 */
 add("desk short", 1, `
@@ -432,7 +439,6 @@ $("#app").innerHTML = scenes.join("");
 if (DATA.preview) $("#preview").hidden = false;
 const secs = $$(".scene");
 $("#bar").innerHTML = secs.map(()=>"<i><b></b></i>").join("");
-secs.forEach(s => { const l = +s.dataset.len; if (l > 1) s.style.height = (l*100) + "svh"; });
 
 /* 숫자 올라가기 */
 function countUp(el){
@@ -479,72 +485,62 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   $$("[data-c]", s).forEach(el => { if (!el.closest(".score")) countUp(el); });
   $$(".tally i", s).forEach(i => i.style.width = i.dataset.w + "%");
   if (s.classList.contains("vote")) s.classList.add("stamped");
+  if (s.classList.contains("score")) scoreIn();
   
 }), { threshold: .3 });
 secs.forEach(s => io.observe(s));
 
-/* 스크롤에 묶인 움직임
-   - 위치·높이는 미리 재 두고(매 프레임 레이아웃 계산 안 함), transform·opacity만 바꾼다
-   - 애니메이션은 실제 스크롤을 살짝 늦게 따라간다(스크럽 보간): 손가락의 튐이 걸러져 부드럽다
-   - 화면 높이 기준은 장면 높이와 같은 100svh로 통일(주소창이 접혀도 어긋나지 않게) */
-const unfold = $(".unfold"), panels = $$(".panel", unfold), words = $$("[data-w]", unfold);
+/* 스크롤 연출: 화면(배경)은 고정, 내용만 아래에서 위로 흘러간다
+   - 멈추는 구간 없음. 장면이 바뀌면 배경색만 넘어간다
+   - 위치·높이는 미리 재 두고 transform·opacity만 바꾼다 */
+const words = $$("[data-w]", $(".unfold"));
+words.forEach((w,i) => w.style.transitionDelay = (0.45 + i*0.32) + "s");
 const score = $(".score"), srows = $$(".srow", score), bignum = $(".bignum", score);
+function scoreIn(){
+  countUp(bignum);
+  bignum.addEventListener("counted", () => { score.classList.add("stamped"); $(".col", score).classList.add("shake"); }, { once: true });
+  srows.forEach((r,k) => { const on = +r.dataset.on; $$("i", r).forEach((el,j) => { if (j < on) { el.style.transitionDelay = (0.5 + k*0.18 + j*0.05) + "s"; el.classList.add("on"); } }); });
+}
 const wall = $(".wall"), memos = $$(".memo", wall);
 const flow = $(".flow"), lanes = $$(".lane", flow);
-const bars = $$("#bar b"), bar = $("#bar");
-const iU = secs.indexOf(unfold), iS = secs.indexOf(score), iW = secs.indexOf(wall), iF = secs.indexOf(flow);
+const bars = $$("#bar b"), bar = $("#bar"), bg = $("#bg");
+const iW = secs.indexOf(wall), iF = secs.indexOf(flow);
 const LIGHT = secs.map(s => s.matches(".score,.wall,.ps,.cards"));
+const BG = secs.map(s => s.matches(".flow") ? "var(--green)" : s.matches(".reply") ? "var(--navy)" : s.matches(".wall") ? "#e7dcc6" : s.matches(".score,.ps,.cards") ? "var(--paper)" : "var(--desk)");
+const GLOW = secs.map(s => s.matches(".desk,.vote") ? 1 : 0);
 memos.forEach(m => { m.style.left = m.dataset.x + "vw"; m.style.top = m.dataset.y + "%"; });
-const rowEnv = srows.map(r => $$("i", r));
 const probe = document.createElement("div");
 probe.style.cssText = "position:absolute;top:0;left:0;width:1px;height:100svh;visibility:hidden;pointer-events:none";
 document.body.appendChild(probe);
 let VH = innerHeight, geo = [];
 function measure(){ VH = probe.offsetHeight || innerHeight; geo = secs.map(s => ({ top: s.offsetTop, h: s.offsetHeight })); }
-function prog(i, y){ const g = geo[i], len = g.h - VH; return len > 1 ? clamp((y - g.top)/len) : clamp(1 - (g.top - y)/VH); }
-let lastLight = null;
-function render(y, realY){
-  // 진행 막대
+let lastCur = -1, ticking = false;
+function render(){
+  ticking = false;
+  const y = scrollY;
+  // 진행 막대 + 지금 장면(화면 가운데를 지나는 장면)
   let cur = 0;
-  geo.forEach((g,i) => { const f = clamp((y + VH*.5 - g.top)/Math.max(g.h, VH)); bars[i].style.transform = `scaleX(${f})`; if (f > 0) cur = i; });
-  if (LIGHT[cur] !== lastLight) { lastLight = LIGHT[cur]; bar.classList.toggle("light", lastLight); }
+  geo.forEach((g,i) => { const f = clamp((y + VH*.5 - g.top)/g.h); bars[i].style.transform = `scaleX(${f})`; if (y + VH*.5 >= g.top) cur = i; });
+  if (cur !== lastCur) { lastCur = cur; bar.classList.toggle("light", LIGHT[cur]); bg.style.backgroundColor = BG[cur]; bg.style.setProperty("--g", GLOW[cur]); }
   // 봉투: 스크롤로 내려도 열림
-  if (realY > VH*.25) cover.classList.add("opened");
-  // 편지 펼치기
-  const pu = prog(iU, y), a = clamp(pu/0.4), b = clamp((pu-0.4)/0.4);
-  panels[0].style.transform = `rotateX(${-178*(1-a)}deg)`; panels[0].style.setProperty("--sh", (.25*(1-a)).toFixed(3));
-  panels[2].style.transform = `rotateX(${178*(1-b)}deg)`; panels[2].style.setProperty("--sh", (.25*(1-b)).toFixed(3));
-  panels[0].style.opacity = a > .02 ? 1 : 0; panels[2].style.opacity = b > .02 ? 1 : 0;
-  const shown = Math.floor(clamp((pu-0.08)/0.8) * (words.length + .99));
-  words.forEach((w,i) => w.classList.toggle("on", i < shown));
-  // 점수: 진입하면 숫자, 스크롤로 봉투 채우기
-  const ps = prog(iS, y);
-  if (ps > 0.05 && !bignum.dataset.done) { countUp(bignum); bignum.addEventListener("counted", () => { score.classList.add("stamped"); $(".col", score).classList.add("shake"); }, { once: true }); }
-  srows.forEach((r,k) => { const on = +r.dataset.on, n = Math.floor(clamp((ps - 0.1 - k*0.08)/0.4) * 10); rowEnv[k].forEach((el,j) => el.classList.toggle("on", j < Math.min(on, n))); });
-  // 메모 날아오기
-  const pw = prog(iW, y), n = memos.length, span = 0.85/n;
+  if (y > VH*.25) cover.classList.add("opened");
+  // 메모: 아래에서 위로 한 장씩 떠오름
+  const w = geo[iW], enter = clamp((y + VH - w.top)/VH);
   memos.forEach((m,i) => {
-    const t = clamp((pw - 0.03 - i*span) / span), e = 1 - Math.pow(1 - t, 3), r = +m.dataset.r;
-    m.style.transform = `translate3d(${(1-e)*(i%2?60:-60)}vw, ${(1-e)*40}vh, 0) rotate(${r + (1-e)*(i%2?25:-25)}deg) scale(${.9+.1*e})`;
-    m.style.opacity = t > 0 ? 1 : 0;
+    const t = clamp((enter - 0.2 - i*0.09)/0.45), e = 1 - Math.pow(1 - t, 3), r = +m.dataset.r;
+    m.style.transform = `translate3d(0, ${(1-e)*(26 + i*5)}vh, 0) rotate(${r + (1-e)*(i%2?6:-6)}deg)`;
+    m.style.opacity = e.toFixed(3);
   });
-  // 흐르는 글자
-  const pf = prog(iF, y);
-  lanes.forEach(l => { const d = +l.dataset.dir; l.style.transform = `translate3d(${d > 0 ? -60 + pf*45 : -10 - pf*45}%,0,0)`; });
+  // 흐르는 글자: 장면이 지나가는 동안 옆으로
+  const f = geo[iF], pf = clamp((y + VH - f.top)/(f.h + VH));
+  lanes.forEach(l => { const d = +l.dataset.dir; l.style.transform = `translate3d(${d > 0 ? -65 + pf*55 : -5 - pf*55}%,0,0)`; });
 }
-let sy = scrollY, raf = 0, last = 0;
-function loop(now){
-  const ty = scrollY, dt = last ? Math.min(64, now - last) : 16.7; last = now;
-  sy += (ty - sy) * (1 - Math.pow(1 - 0.16, dt/16.7));
-  if (Math.abs(ty - sy) < 0.5) sy = ty;
-  render(sy, ty);
-  if (sy !== ty) raf = requestAnimationFrame(loop); else { raf = 0; last = 0; }
-}
-const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(render); } };
 addEventListener("scroll", kick, { passive: true });
 addEventListener("resize", () => { measure(); kick(); });
 addEventListener("load", () => { measure(); kick(); });
-measure(); render(sy, sy);
+if (document.fonts) document.fonts.ready.then(() => { measure(); kick(); });
+measure(); render();
 </script>
 </body>
 </html>
