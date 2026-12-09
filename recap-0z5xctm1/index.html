@@ -195,7 +195,7 @@ em{font-style:normal;color:var(--acc)}
 <div id="bar"><i></i></div>
 <div class="preview" id="preview" hidden>미리보기 · 예시 응답이에요</div>
 <div id="intro">
-  <div class="top"><span>GAME DAY RECAP</span><span>2026.12.08</span></div>
+  <div class="top"><span>LAPLAY</span><span>2026.12.08</span></div>
   <div class="mid">
     <h1 id="introTo"></h1>
   </div>
@@ -267,7 +267,7 @@ const P = DATA.photos;
 const photo = (p) => `<div class="wrap"><figure class="ph rv"><img src="${p.src}" alt="" loading="lazy" decoding="async" style="object-position:${p.pos}">${p.time?`<div class="time">${esc(p.time)}</div>`:""}</figure>
   <p class="cap rv"><small class="fade">${esc(p.kick||"")}</small>${lines(p.cap)}</p></div>`;
 
-$("#introTo").innerHTML = `함께 달린<br>${people(DATA.participants)}에게`;
+$("#introTo").innerHTML = `GAME DAY<br><em>RECAP</em>`;
 
 /* 1 표지 */
 add("hero", "navy", `
