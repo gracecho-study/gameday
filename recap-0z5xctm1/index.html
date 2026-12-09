@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14231b">
+<title>게임데이 리캡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Spoqa";font-weight:400;font-display:swap;src:url("../fonts/SpoqaHanSansNeo-Regular.woff2") format("woff2")}
+@font-face{font-family:"Spoqa";font-weight:700;font-display:swap;src:url("../fonts/SpoqaHanSansNeo-Bold.woff2") format("woff2")}
+:root{
+  --desk:#14231b; --desk2:#1c3326;
+  --paper:#f5eedf; --paper-d:#e9dfc9; --kraft:#c99e6b; --kraft-d:#b78a56;
+  --ink:#1f1c17; --ink2:#5d554a; --green:#2fae62; --green-d:#1d7d45; --navy:#0a1c31; --red:#cf4b32;
+  --hand:"Nanum Pen Script",cursive; --serif:"Gowun Batang",serif; --display:"Black Han Sans",sans-serif;
+  --sans:"Spoqa","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--desk);-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+/* 종이 결 */
+.grain{position:relative}
+.grain:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .18  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");mix-blend-mode:multiply;opacity:.55;border-radius:inherit}
+.desk{background:radial-gradient(120% 80% at 50% 20%,var(--desk2),var(--desk))}
+/* 진행 막대 */
+#bar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;gap:3px;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;pointer-events:none}
+#bar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden;position:relative}
+#bar i b{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(var(--f,0))}
+#bar.light i{background:rgba(31,28,23,.15)}#bar.light i b{background:var(--ink)}
+.preview{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:60;background:#fff3c4;color:#5a4a00;font-size:11px;padding:5px 10px;border-radius:12px}
+/* 장면 공통 */
+.scene{position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 22px 40px}
+.short .stage{position:relative}
+.col{width:100%;max-width:400px;position:relative}
+.ink-hand{font-family:var(--hand);color:var(--ink)}
+.cap{font-family:var(--hand);font-size:24px;color:rgba(255,255,255,.75);text-align:center;margin-top:18px}
+.pop{opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.in .pop{opacity:1;transform:none}
+.in .pop.d1{transition-delay:.15s}.in .pop.d2{transition-delay:.3s}.in .pop.d3{transition-delay:.45s}.in .pop.d4{transition-delay:.6s}.in .pop.d5{transition-delay:.8s}
+
+/* ===== 0. 봉투 ===== */
+.envwrap{width:min(86vw,370px);aspect-ratio:1.5;position:relative;perspective:1100px;margin-top:150px}
+.env-back{position:absolute;inset:0;background:var(--kraft-d);border-radius:6px}
+.letter-in{position:absolute;left:6%;right:6%;top:8%;bottom:6%;background:var(--paper);border-radius:3px;transition:transform 1.1s cubic-bezier(.2,.8,.2,1) .55s;z-index:1}
+.letter-in:before{content:"";position:absolute;left:12%;right:12%;top:18%;height:2px;background:var(--paper-d);box-shadow:0 14px 0 var(--paper-d),0 28px 0 var(--paper-d),0 42px 0 var(--paper-d)}
+.env-front{position:absolute;inset:0;z-index:2;border-radius:6px;background:var(--kraft);clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);padding:7px}
+.airmail{position:absolute;inset:0;border-radius:6px;background:repeating-linear-gradient(-45deg,var(--red) 0 10px,transparent 10px 20px,var(--navy) 20px 30px,transparent 30px 40px);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:7px;opacity:.9}
+.flap{position:absolute;left:0;right:0;top:0;height:56%;z-index:3;transform-origin:top;transition:transform .9s cubic-bezier(.5,0,.2,1) .25s,z-index 0s .7s;transform-style:preserve-3d}
+.flap:before{content:"";position:absolute;inset:0;background:var(--kraft);clip-path:polygon(0 0,100% 0,50% 100%);border-radius:6px 6px 0 0}
+.flap:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.12));clip-path:polygon(0 0,100% 0,50% 100%)}
+.opened .flap{transform:rotateX(178deg);z-index:0}
+.opened .letter-in{transform:translateY(-44%)}
+.addr{position:absolute;left:9%;bottom:7%;z-index:4;line-height:1.15}
+.addr .to{font-family:var(--hand);font-size:clamp(24px,7vw,30px);color:var(--ink)}
+.addr .from{font-family:var(--hand);font-size:20px;color:var(--ink2);margin-top:4px}
+.stamp{position:absolute;right:7%;top:12%;width:62px;height:76px;z-index:4;transform:rotate(4deg);background:radial-gradient(circle,transparent 3px,var(--paper) 3.4px) -5px -5px/10px 10px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.stamp div{position:absolute;inset:5px;background:var(--green);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;overflow:hidden}
+.stamp svg{width:30px;height:30px}
+.stamp small{font-size:9px;font-weight:700;letter-spacing:.06em;margin-top:3px}
+.pmark{position:absolute;right:21%;top:20%;z-index:5;width:78px;height:78px;transform:rotate(-16deg);color:var(--ink);opacity:.55}
+.seal{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;z-index:6;border-radius:48% 52% 46% 54%/52% 46% 54% 48%;background:radial-gradient(circle at 38% 34%,#5ad18b,var(--green) 45%,var(--green-d));box-shadow:0 3px 6px rgba(0,0,0,.35),inset 0 0 0 5px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;color:rgba(255,255,255,.85);font-size:22px;text-shadow:0 -1px 0 rgba(0,0,0,.25);animation:pulse 2.2s ease-in-out infinite}
+.seal .half{position:absolute;inset:0;border-radius:inherit;background:inherit;box-shadow:inherit;display:flex;align-items:center;justify-content:center;transition:transform .7s cubic-bezier(.3,0,.6,1),opacity .7s}
+.seal .l{clip-path:polygon(0 0,52% 0,44% 40%,56% 62%,46% 100%,0 100%)}
+.seal .r{clip-path:polygon(52% 0,100% 0,100% 100%,46% 100%,56% 62%,44% 40%)}
+.opened .seal{animation:none;background:none;box-shadow:none}
+.opened .seal .l{transform:translate(-40px,120px) rotate(-40deg);opacity:0}
+.opened .seal .r{transform:translate(40px,140px) rotate(35deg);opacity:0}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.cover-title{font-family:var(--serif);font-weight:700;color:#fff;font-size:clamp(28px,8vw,34px);line-height:1.35;text-align:center}
+.cover-title em{font-style:normal;color:#7fe0a6}
+.tapme{font-family:var(--hand);font-size:24px;color:rgba(255,255,255,.8);margin-top:30px;text-align:center;transition:opacity .4s}
+.opened .tapme{opacity:0}
+
+/* ===== 1. 접힌 편지 ===== */
+.fold{width:min(88vw,380px);perspective:1400px;position:relative}
+.panel{background:var(--paper);padding:22px 24px;min-height:150px;position:relative;transform-style:preserve-3d;backface-visibility:hidden}
+.panel.p1{transform-origin:bottom;border-radius:3px 3px 0 0}
+.panel.p3{transform-origin:top;border-radius:0 0 3px 3px}
+.panel:before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,var(--sh,0)),rgba(0,0,0,0));pointer-events:none}
+.panel p{font-family:var(--hand);font-size:clamp(24px,6.6vw,28px);line-height:1.45;color:var(--ink)}
+.panel .w{opacity:0;transition:opacity .5s}
+.panel .w.on{opacity:1}
+.panel .sign{text-align:right;margin-top:6px}
+.lined{background-image:repeating-linear-gradient(transparent 0 39px,rgba(93,85,74,.18) 39px 40px);background-position:0 12px}
+
+/* ===== 2. 탑승권 ===== */
+.ticket{width:min(90vw,390px);display:flex;flex-direction:column;filter:drop-shadow(0 18px 30px rgba(0,0,0,.4));transform:translateY(40px) rotate(-3deg);opacity:0;transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .8s}
+.in .ticket{transform:rotate(-2deg);opacity:1}
+.t-main,.t-stub{background:var(--paper);position:relative}
+.t-main{border-radius:14px 14px 0 0;padding:20px 22px 18px;-webkit-mask:radial-gradient(circle 12px at 0 100%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 100%,transparent 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 12px at 0 100%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 100%,transparent 98%,#000) right/51% 100% no-repeat}
+.t-stub{border-radius:0 0 14px 14px;padding:16px 22px 18px;border-top:2px dashed rgba(31,28,23,.25);-webkit-mask:radial-gradient(circle 12px at 0 0,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 0,transparent 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 12px at 0 0,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 0,transparent 98%,#000) right/51% 100% no-repeat;transform-origin:top left;transition:transform 1s cubic-bezier(.3,1.4,.5,1) 1.1s}
+.in .t-stub{transform:rotate(3deg) translateY(6px)}
+.t-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--green-d)}
+.t-route{display:flex;align-items:flex-end;justify-content:space-between;margin:14px 0 6px}
+.t-route b{font-family:var(--display);font-size:44px;line-height:1;color:var(--ink)}
+.t-route span{display:block;font-size:12px;color:var(--ink2);margin-top:4px}
+.t-route .plane{flex:1;height:2px;margin:0 12px 26px;background:repeating-linear-gradient(90deg,var(--ink2) 0 6px,transparent 6px 11px);position:relative}
+.t-route .plane:after{content:"✈";position:absolute;left:var(--x,0%);top:-12px;font-size:18px;color:var(--green-d);transition:left 1.8s cubic-bezier(.4,0,.2,1) .6s}
+.in .t-route .plane{--x:88%}
+.t-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;margin-top:14px}
+.t-grid div small{display:block;font-size:10px;letter-spacing:.08em;color:var(--ink2)}
+.t-grid div b{display:block;font-family:var(--display);font-size:26px;line-height:1.1;color:var(--ink);margin-top:2px}
+.t-grid div b em{font-style:normal;font-family:var(--sans);font-size:13px;font-weight:700;margin-left:2px}
+.t-stub .row{display:flex;justify-content:space-between;align-items:center}
+.t-stub .msg{font-family:var(--hand);font-size:24px;color:var(--ink);line-height:1.2}
+.barcode{width:96px;height:38px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 12px)}
+
+/* ===== 3. 점수 ===== */
+.score{background:var(--paper)}
+.score .stage{color:var(--ink)}
+.bignum{font-family:var(--display);font-size:clamp(120px,40vw,168px);line-height:.9;color:var(--ink);letter-spacing:-.02em;text-align:center}
+.bignum small{font-family:var(--hand);font-size:34px;color:var(--ink2);letter-spacing:0}
+.bigcap{font-family:var(--hand);font-size:28px;text-align:center;color:var(--ink2);margin-top:-2px}
+.rubber{position:absolute;right:-6px;top:-18px;padding:8px 12px;border:3px solid var(--red);border-radius:8px;color:var(--red);font-family:var(--display);font-size:22px;line-height:1.1;text-align:center;transform:rotate(-14deg) scale(2.6);opacity:0;mix-blend-mode:multiply}
+.rubber small{display:block;font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.08em}
+.stamped .rubber{animation:slam .45s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes slam{0%{opacity:0;transform:rotate(-14deg) scale(2.6)}70%{opacity:.95;transform:rotate(-14deg) scale(.94)}100%{opacity:.9;transform:rotate(-14deg) scale(1)}}
+.shake{animation:shake .35s .32s}
+@keyframes shake{30%{transform:translate(2px,-1px)}60%{transform:translate(-2px,1px)}}
+.rows{margin-top:26px;width:100%}
+.srow{margin-bottom:14px}
+.srow p{font-size:13px;color:var(--ink2);margin-bottom:6px;display:flex;justify-content:space-between}
+.srow p b{color:var(--ink);font-weight:700}
+.envs{display:flex;gap:5px}
+.envs i{flex:1;aspect-ratio:1.45;border-radius:2px;background:var(--paper-d);position:relative;transition:background .3s,transform .3s}
+.envs i:before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49%,rgba(0,0,0,.1) 50%,transparent 52%),linear-gradient(to bottom left,transparent 49%,rgba(0,0,0,.1) 50%,transparent 52%);background-size:100% 70%;background-repeat:no-repeat}
+.envs i.on{background:var(--green);transform:translateY(-2px)}
+
+/* ===== 4. 몰입한 순간 ===== */
+.wall{background:#e7dcc6}
+.wall .head{position:absolute;top:calc(env(safe-area-inset-top) + 44px);left:22px;right:22px;font-family:var(--hand);font-size:clamp(38px,11vw,48px);line-height:1.05;color:var(--ink);z-index:2}
+.wall .head span{display:block;font-size:22px;color:var(--ink2);margin-top:6px}
+.memo{position:absolute;width:min(70vw,270px);padding:20px 18px 18px;background:#fff9e8;box-shadow:0 10px 24px rgba(60,40,10,.18);font-family:var(--hand);font-size:24px;line-height:1.35;color:var(--ink);will-change:transform,opacity}
+.memo:before{content:"";position:absolute;top:-10px;left:50%;width:76px;height:20px;margin-left:-38px;background:rgba(47,174,98,.42);transform:rotate(-4deg)}
+.memo.y{background:#fff3b8}.memo.g{background:#e3f4e6}.memo.p{background:#fbe6dc}
+
+/* ===== 5. 추신 ===== */
+.ps{background:var(--paper)}
+.ps .col{padding:6px 0}
+.ps h3{font-family:var(--serif);font-size:clamp(26px,7.4vw,30px);line-height:1.35;margin-bottom:22px}
+.psline{margin-bottom:20px}
+.psline .tag{font-family:var(--hand);font-size:30px;color:var(--red);line-height:1}
+.psline .tag small{font-size:20px;color:var(--ink2);margin-left:6px}
+.psline .txt{font-family:var(--hand);font-size:24px;line-height:1.38;color:var(--ink);clip-path:inset(0 100% 0 0);transition:clip-path 1.4s steps(28,end)}
+.in .psline .txt{clip-path:inset(0 0 0 0)}
+
+/* ===== 6. 흐르는 글자 ===== */
+.flow{background:var(--green);color:#fff}
+.flow .stage{padding:0;justify-content:center}
+.flow .lead{font-family:var(--serif);font-weight:700;font-size:clamp(24px,7vw,28px);text-align:center;margin-bottom:22px;padding:0 22px;line-height:1.4}
+.lane{white-space:nowrap;font-family:var(--display);line-height:1.08;will-change:transform}
+.lane.o{-webkit-text-stroke:1.5px #fff;color:transparent}
+.lane.top{color:var(--navy)}
+.flow .cnt{font-family:var(--hand);font-size:24px;text-align:center;margin-top:22px;color:rgba(255,255,255,.92)}
+
+/* ===== 7. 진행자에게 ===== */
+.reply{background:var(--navy);color:#fff}
+.reply .card{background:var(--paper);color:var(--ink);border-radius:4px;padding:26px 22px 22px;width:100%;transform:rotate(1.2deg)}
+.reply .to{font-family:var(--hand);font-size:30px;line-height:1}
+.reply h4{font-size:12px;letter-spacing:.1em;color:var(--green-d);margin:18px 0 8px}
+.reply h4.ch{color:var(--red)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
+.chk svg{flex:none;width:24px;height:24px;margin-top:4px}
+.chk svg path{stroke-dasharray:40;stroke-dashoffset:40;transition:stroke-dashoffset .6s ease}
+.in .chk svg path{stroke-dashoffset:0}
+.chk p{font-family:var(--hand);font-size:24px;line-height:1.35}
+
+/* ===== 8. 투표 ===== */
+.vote{background:var(--desk)}
+.vote .q{font-family:var(--serif);font-weight:700;color:#fff;font-size:clamp(24px,7vw,28px);line-height:1.4;text-align:center;margin-bottom:28px}
+.slip{background:var(--paper);border-radius:3px;padding:16px 18px;margin-bottom:16px;position:relative}
+.slip .top{display:flex;justify-content:space-between;align-items:baseline}
+.slip .name{font-family:var(--hand);font-size:30px;line-height:1}
+.slip .val{font-family:var(--display);font-size:28px}
+.slip .val small{font-family:var(--sans);font-size:13px;font-weight:700;color:var(--ink2);margin-left:6px}
+.tally{height:12px;border-radius:6px;background:var(--paper-d);margin-top:12px;overflow:hidden}
+.tally i{display:block;height:100%;width:0;border-radius:6px;background:var(--green);transition:width 1.4s cubic-bezier(.2,.8,.2,1) .4s}
+.slip .rubber{right:14px;top:-30px;font-size:15px;padding:6px 10px;transform:rotate(8deg) scale(2.4)}
+.slip:has(.rubber){margin-top:30px}
+.stamped .slip .rubber{animation:slam2 .45s cubic-bezier(.2,.9,.3,1.2) 1.7s forwards}
+@keyframes slam2{0%{opacity:0;transform:rotate(8deg) scale(2.4)}70%{opacity:.95;transform:rotate(8deg) scale(.94)}100%{opacity:.9;transform:rotate(8deg) scale(1)}}
+.vote .note{font-size:12px;color:rgba(255,255,255,.6);text-align:center;margin-top:6px}
+
+/* ===== 9. 엽서 묶음 ===== */
+.cards{background:var(--paper)}
+.cards h3{font-family:var(--hand);font-size:clamp(38px,11vw,46px);line-height:1.05;margin-bottom:6px}
+.cards .sub{font-size:13px;color:var(--ink2);margin-bottom:26px}
+.deck{position:relative;width:100%;aspect-ratio:1.5;cursor:pointer;user-select:none}
+.pc{position:absolute;inset:0;perspective:1200px;transition:transform .7s cubic-bezier(.3,.8,.3,1),opacity .6s}
+.pc .inner{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.3,.8,.3,1);transform-style:preserve-3d}
+.pc.flip .inner{transform:rotateY(180deg)}
+.pc.gone{transform:translate(115vw,-6vh) rotate(24deg)!important;opacity:0}
+.pc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;box-shadow:0 10px 22px rgba(60,40,10,.18);overflow:hidden;background:#fffaf0}
+.pc .front{display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px}
+.pc .front .tn{font-family:var(--hand);font-size:clamp(32px,9.4vw,40px);line-height:1;color:var(--ink)}
+.pc .front .no{position:absolute;left:20px;top:18px;font-family:var(--display);font-size:22px;color:var(--ink2);opacity:.5}
+.pc .front .ps2{position:absolute;right:14px;top:14px;width:46px;height:56px;background:radial-gradient(circle,transparent 2.6px,#fffaf0 3px) -4px -4px/8px 8px}
+.pc .front .ps2 div{position:absolute;inset:4px;display:flex;align-items:center;justify-content:center}
+.pc .front .ps2 svg{width:22px;height:22px}
+.pc .front .wave{position:absolute;right:58px;top:22px;width:80px;height:36px;opacity:.45}
+.pc .back{transform:rotateY(180deg);padding:20px 20px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.pc .back p{font-family:var(--hand);font-size:clamp(22px,6.4vw,26px);line-height:1.38;color:var(--ink)}
+.pc .back .fr{font-size:11px;color:var(--ink2);text-align:right}
+.deck-foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:13px;color:var(--ink2)}
+.deck-foot b{font-family:var(--display);font-size:18px;color:var(--ink);font-weight:400}
+.deck-done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:var(--hand);font-size:28px;color:var(--ink);opacity:0;transition:opacity .5s .3s;pointer-events:none}
+.deck-done.on{opacity:1;pointer-events:auto}
+.deck-done button{margin-top:14px;font-family:var(--sans);font-size:13px;padding:9px 16px;border:1.5px solid var(--ink2);border-radius:20px}
+
+/* ===== 10. 마무리 ===== */
+.end .envwrap{margin-top:30px}
+.closing .flap{transform:rotateX(178deg);z-index:0}
+.closing.in .flap{transform:none;z-index:3;transition:transform .9s cubic-bezier(.5,0,.2,1) .2s}
+.closing .letter-in{transform:translateY(-44%)}
+.closing.in .letter-in{transform:none;transition:transform .8s cubic-bezier(.5,0,.2,1)}
+.closing .seal{animation:none;transform:scale(2.4);opacity:0}
+.closing.in .seal{transform:scale(1);opacity:1;transition:transform .45s cubic-bezier(.2,.9,.3,1.2) 1.15s,opacity .2s 1.15s}
+.again{display:block;margin:30px auto 0;padding:12px 20px;border:1.5px solid rgba(255,255,255,.5);border-radius:24px;color:#fff;font-size:14px}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-30px;width:14px;height:10px;border-radius:2px;opacity:0}
+.in .confetti i{animation:fall linear forwards}
+@keyframes fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:.9;transform:translate(var(--dx),110svh) rotate(var(--r))}}
+
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="preview" id="preview" hidden>미리보기 · 예시 응답이에요</div>
+<div id="app"></div>
+<script>
+/* ===== 응답 데이터: 회고 폼 응답을 받으면 이 부분만 바꾼다 ===== */
+const DATA = {
+  preview: true,
+  date: "2026.12.08", place: "5F Re:LAB",
+  participants: 10, teams: 2, start: "09:00", end: "18:00", respondents: 10,
+  scores: [
+    { label: "전반적으로 만족해요", values: [5,4,5,4,4,5,3,4,5,4] },
+    { label: "또 참여하고 싶어요", values: [5,5,4,4,5,5,3,4,5,5] },
+    { label: "무엇을 만들고 어떻게 평가받는지 분명했어요", values: [4,3,4,4,3,5,3,4,4,3] },
+    { label: "하루 시간 배분이 적절했어요", values: [3,3,4,2,3,4,3,3,4,3] },
+    { label: "막혔을 때 도움을 받을 수 있었어요", values: [5,4,4,5,4,5,4,4,5,4] }
+  ],
+  moments: [
+    "프로토타입이 처음 폰에서 움직였을 때 다 같이 소리 질렀던 순간",
+    "오전에 '1년 뒤 성공 요인'을 정하면서 생각이 부딪히던 때",
+    "18시 제출 5분 전, 마지막 버튼을 연결하던 순간",
+    "점심 먹으면서도 화면 얘기만 했던 것"
+  ],
+  blocks: [
+    { tag: "시간", items: ["오후에 시간이 갑자기 모자랐어요", "중간 점검 뒤 방향을 바꾸기엔 짧았어요"] },
+    { tag: "AI 도구", items: ["원하는 대로 안 그려져서 한참 씨름했어요"] },
+    { tag: "역할 나누기", items: ["누가 무엇을 맡을지 정하는 데 오래 걸렸어요"] }
+  ],
+  changes: [ { word: "시간 배분", n: 4 }, { word: "사전 자료", n: 2 }, { word: "도구 미리 익히기", n: 2 }, { word: "조 구성", n: 1 }, { word: "평가 방식", n: 1 } ],
+  facilitator: { keep: ["목표를 처음에 분명하게 정해 준 것", "중간 점검 때 방향을 같이 봐 준 것"], change: ["오후 일정에 여유를 조금 더", "도구 사용법을 미리 공유해 주면 좋겠어요"] },
+  vote: { respondents: 10, options: [ { name: "Team YM", votes: 9 }, { name: "Team KK", votes: 2 } ], note: "두 시안을 모두 고른 응답도 함께 세어, 합이 100%를 넘을 수 있어요" },
+  letters: [
+    "조장 하느라 고생 많았어요. 덕분에 끝까지 갔어요!",
+    "막힐 때마다 아이디어 던져 줘서 고마웠어요",
+    "하루 만에 이걸 만들다니, 다음에도 같이 해요",
+    "다들 너무 멋졌어요. 수고 많으셨어요!"
+  ]
+};
+/* ===== 데이터 끝 ===== */
+/* 3분 안쪽 유지: 장면당 대표 응답 상한(고르는 건 사람이, 넘치면 앞에서부터 자름). 동료 엽서는 자르지 않음 */
+const CAP = { moments: 6, blockQuotes: 6, changes: 5, keep: 3, change: 3 };
+DATA.moments = DATA.moments.slice(0, CAP.moments);
+{ let left = CAP.blockQuotes; DATA.blocks = DATA.blocks.map(g => { const items = g.items.slice(0, Math.max(0, left)); left -= items.length; return { ...g, items }; }).filter(g => g.items.length); }
+DATA.changes = DATA.changes.slice(0, CAP.changes);
+DATA.facilitator = { keep: DATA.facilitator.keep.slice(0, CAP.keep), change: DATA.facilitator.change.slice(0, CAP.change) };
+
+const $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mean = a => a.reduce((x,y)=>x+y,0)/a.length;
+const clamp = (v,a=0,b=1) => Math.max(a, Math.min(b, v));
+const pmarkSVG = `<svg viewBox="0 0 80 80" class="pmark"><circle cx="40" cy="40" r="36" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="40" cy="40" r="27" fill="none" stroke="currentColor" stroke-width="1"/><text x="40" y="37" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" font-family="sans-serif">${DATA.date}</text><text x="40" y="50" text-anchor="middle" font-size="8" fill="currentColor" font-family="sans-serif">RE:LAB 5F</text></svg>`;
+const homeSVG = `<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M5 15 16 6l11 9"/><path d="M8 13v12h16V13"/><path d="M13 25v-6h6v6"/></svg>`;
+const envelope = (cls, open) => `
+  <div class="envwrap ${cls}">
+    <div class="env-back"></div>
+    <div class="letter-in grain"></div>
+    <div class="env-front grain"><div class="airmail"></div></div>
+    <div class="flap"></div>
+    <div class="stamp"><div>${homeSVG}<small>GAME DAY</small></div></div>
+    ${pmarkSVG}
+    <div class="addr"><div class="to">To. 함께 달린 열 명에게</div><div class="from">From. 게임데이 진행자</div></div>
+    <button class="seal" aria-label="봉인을 눌러 편지 열기"><span class="half l">G</span><span class="half r">G</span></button>
+  </div>`;
+
+const scenes = [];
+const add = (cls, len, inner) => scenes.push(`<section class="scene ${cls}" data-len="${len}"><div class="stage">${inner}</div></section>`);
+
+/* 0 봉투 */
+add("desk short cover", 1, `
+  <div class="cover-title pop">12월 8일,<br>우리가 보낸 <em>하루</em></div>
+  ${envelope("", false)}
+  <div class="tapme">봉인을 눌러 열어 보세요</div>`);
+
+/* 1 접힌 편지 */
+add("desk unfold", 1.6, `
+  <div class="fold">
+    <div class="panel p1 lined grain"><p data-w>안녕하세요.</p><p data-w>12월 8일 화요일 아침 9시,</p></div>
+    <div class="panel p2 lined grain"><p data-w>5층 Re:LAB에 열 명이 모였어요.</p><p data-w>하루 동안 홈 화면 두 개를 만들고,</p></div>
+    <div class="panel p3 lined grain"><p data-w>그날 느낀 것을 한 통에 모았어요.</p><p class="sign" data-w>게임데이 진행자 드림</p></div>
+  </div>
+  <div class="cap pop">스크롤하면 편지가 펼쳐져요</div>`);
+
+/* 2 탑승권 */
+add("desk short", 1, `
+  <div class="ticket">
+    <div class="t-main grain">
+      <div class="t-head"><span>GAME DAY 탑승권</span><span>GD-1208</span></div>
+      <div class="t-route"><div><b>${DATA.start}</b><span>지금의 홈</span></div><div class="plane"></div><div style="text-align:right"><b>${DATA.end}</b><span>1년 뒤의 홈</span></div></div>
+      <div class="t-grid">
+        <div><small>탑승객</small><b data-c="${DATA.participants}">0</b><em></em></div>
+        <div><small>편성</small><b><span data-c="${DATA.teams}">0</span><em>개 조</em></b></div>
+        <div><small>게이트</small><b>5F</b></div>
+        <div><small>도착한 홈</small><b><span data-c="${DATA.teams}">0</span><em>개</em></b></div>
+        <div><small>회고 편지</small><b><span data-c="${DATA.respondents}">0</span><em>통</em></b></div>
+        <div><small>날짜</small><b style="font-size:20px">12.08</b></div>
+      </div>
+    </div>
+    <div class="t-stub grain"><div class="row"><div class="msg">${DATA.participants}명이 함께<br>탑승했어요</div><div class="barcode"></div></div></div>
+  </div>`);
+
+/* 3 점수 */
+const s0 = DATA.scores[0].values, again = DATA.scores[1].values;
+const againPct = Math.round(again.filter(v=>v>=4).length/again.length*100);
+add("score grain", 1.3, `
+  <div class="col">
+    <div class="bignum" data-c="${mean(s0).toFixed(1)}" data-dec="1">0<small>/5</small></div>
+    <div class="bigcap">게임데이 전반 만족도</div>
+    <div class="rubber">또 할래요<small>${againPct}%</small></div>
+    <div class="rows">${DATA.scores.map(s=>{const on=s.values.filter(v=>v>=4).length;return `
+      <div class="srow" data-on="${on}"><p><span>${esc(s.label)}</span><b>${s.values.length}명 중 ${on}명</b></p><div class="envs">${s.values.map(()=>"<i></i>").join("")}</div></div>`}).join("")}</div>
+  </div>`);
+
+/* 4 몰입한 순간 */
+const memoPos = [[6,30,-5],[28,46,4],[4,62,-3],[24,78,5],[10,38,2],[30,58,-6]];
+const tints = ["y","","g","p","y","g"];
+add("wall grain", 1.6, `
+  <div class="head">시간 가는 줄<br>몰랐던 순간<span>우리가 가장 몰입했던 때</span></div>
+  ${DATA.moments.map((m,i)=>{const [x,y,r]=memoPos[i%memoPos.length];return `<div class="memo ${tints[i%tints.length]}" data-x="${x}" data-y="${y}" data-r="${r}">${esc(m)}</div>`}).join("")}`);
+
+/* 5 추신 */
+add("ps grain short", 1, `
+  <div class="col">
+    <h3>그리고 추신,<br>여기서는 조금 막혔어요</h3>
+    ${DATA.blocks.map((g,i)=>`<div class="psline">
+      <div class="tag">P.S. ${esc(g.tag)}<small>${g.items.length}명</small></div>
+      ${g.items.map((t,k)=>`<div class="txt" style="transition-delay:${.3+i*.5+k*.35}s">${esc(t)}</div>`).join("")}</div>`).join("")}
+  </div>`);
+
+/* 6 흐르는 글자 */
+const ch = DATA.changes, topW = ch[0];
+const laneWords = (arr) => arr.map(esc).join("\u00a0\u00a0·\u00a0\u00a0");
+const rest = ch.slice(1).map(c=>c.word);
+add("flow", 1.3, `
+  <div class="lead">다음 게임데이,<br>딱 하나만 바꾼다면</div>
+  <div class="lane top" data-dir="-1" style="font-size:clamp(64px,20vw,96px)">${laneWords(Array(5).fill(topW.word))}</div>
+  <div class="lane o" data-dir="1" style="font-size:clamp(38px,11vw,52px)">${laneWords([...rest,...rest,...rest])}</div>
+  <div class="lane" data-dir="-1" style="font-size:clamp(38px,11vw,52px)">${laneWords([...rest].reverse().concat([...rest].reverse(),[...rest].reverse()))}</div>
+  <div class="cnt">"${esc(topW.word)}"을 ${topW.n}명이 꼽았어요</div>`);
+
+/* 7 진행자에게 */
+const ck = (c) => `<svg viewBox="0 0 24 24"><path d="M4 12.5 10 18 20 6" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ar = (c) => `<svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+add("reply short", 1, `
+  <div class="col">
+    <div class="card grain pop">
+      <div class="to">To. 진행자에게</div>
+      <h4>계속해 주세요</h4>${DATA.facilitator.keep.map(t=>`<div class="chk">${ck("#1d7d45")}<p>${esc(t)}</p></div>`).join("")}
+      <h4 class="ch">이건 바꿔 주세요</h4>${DATA.facilitator.change.map(t=>`<div class="chk">${ar("#cf4b32")}<p>${esc(t)}</p></div>`).join("")}
+    </div>
+    <div class="cap pop d2">진행자는 이 편지를 다음 게임데이에 그대로 반영할게요</div>
+  </div>`);
+
+/* 8 투표 */
+const vt = DATA.vote, vmax = Math.max(...vt.options.map(o=>o.votes));
+add("vote short", 1, `
+  <div class="col">
+    <div class="q pop">라플 구성원들이<br>두 시안을 써 보고 골랐어요</div>
+    ${vt.options.map((o,i)=>{const p=Math.round(o.votes/vt.respondents*100);return `
+      <div class="slip grain pop d${i+1}">
+        ${o.votes===vmax?'<div class="rubber">가장 많이<br>고른 시안</div>':''}
+        <div class="top"><span class="name">${esc(o.name)}</span><span class="val"><span data-c="${p}">0</span>%</span></div>
+        <div class="tally"><i data-w="${p}"></i></div>
+      </div>`}).join("")}
+    <div class="note pop d3">${esc(vt.note)}</div>
+  </div>`);
+
+/* 9 엽서 묶음: 받는 사람을 나누지 않고 모두에게 온 엽서로 */
+const wave = `<svg viewBox="0 0 80 36" class="wave" fill="none" stroke="#1f1c17" stroke-width="1.5"><path d="M0 6c10-6 20 6 30 0s20 6 30 0 20 6 20 0M0 18c10-6 20 6 30 0s20 6 30 0 20 6 20 0M0 30c10-6 20 6 30 0s20 6 30 0 20 6 20 0"/></svg>`;
+const pcColors = ["#2fae62","#cf4b32","#0a1c31","#c99e6b"];
+const L = DATA.letters, nL = L.length;
+add("cards grain short", 1, `
+  <div class="col">
+    <h3>함께 달린 우리에게<br>엽서 ${nL}통이 왔어요</h3>
+    <div class="sub">탭할 때마다 다음 엽서가 보여요</div>
+    <div class="deck" role="button" tabindex="0" aria-label="엽서 넘기기">
+      ${L.map((txt,i)=>{const rot=((i*37)%9)-4, ox=((i*53)%7)-3, oy=((i*29)%7)-3;return `
+      <div class="pc${i>0?" flip":""}" style="z-index:${nL-i};transform:translate(${ox}px,${oy}px) rotate(${rot}deg)">
+        <div class="inner">
+          <div class="face front grain">${wave}<div class="no">No.${String(i+1).padStart(2,"0")}</div><div class="ps2"><div style="background:${pcColors[i%4]}">${homeSVG}</div></div>
+            <div class="tn">To. 함께 달린 우리</div></div>
+          <div class="face back lined"><p>${esc(txt)}</p><div class="fr">From. 함께 달린 동료</div></div>
+        </div>
+      </div>`}).join("")}
+      <div class="deck-done">모든 엽서를 읽었어요<button type="button" id="deckAgain">처음부터 다시 읽기</button></div>
+    </div>
+    <div class="deck-foot"><span>탭해서 다음 엽서</span><span><b id="deckNo">1</b> / ${nL}</span></div>
+  </div>`);
+
+/* 10 마무리 */
+const conf = Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${["#2fae62","#cf4b32","#f5eedf","#c99e6b"][i%4]};animation-duration:${2.6+(i%5)*.5}s;animation-delay:${1.3+(i%7)*.18}s;--dx:${(i%2?1:-1)*(10+(i*13)%40)}px;--r:${(i*47)%360}deg"></i>`).join("");
+add("desk short end closing", 1, `
+  <div class="confetti">${conf}</div>
+  <div class="cover-title pop">다음 게임데이에서<br><em>또</em> 만나요</div>
+  ${envelope("", false)}
+  <button class="again pop d4" id="again">처음부터 다시 열기</button>`);
+
+/* ===== 그리기 ===== */
+$("#app").innerHTML = scenes.join("");
+if (DATA.preview) $("#preview").hidden = false;
+const secs = $$(".scene");
+$("#bar").innerHTML = secs.map(()=>"<i><b></b></i>").join("");
+secs.forEach(s => { const l = +s.dataset.len; if (l > 1) s.style.height = (l*100) + "svh"; });
+
+/* 숫자 올라가기 */
+function countUp(el){
+  if (el.dataset.done) return; el.dataset.done = 1;
+  const t = parseFloat(el.dataset.c), dec = +(el.dataset.dec||0), t0 = performance.now(), dur = 1100;
+  const small = el.querySelector("small"), keep = small ? small.outerHTML : "";
+  const step = now => { const k = Math.min(1,(now-t0)/dur), v = t*(1-Math.pow(1-k,3)); el.innerHTML = v.toFixed(dec) + keep; if (k < 1) requestAnimationFrame(step); else el.dispatchEvent(new Event("counted")); };
+  requestAnimationFrame(step);
+}
+
+/* 봉투 열기 */
+const cover = secs[0];
+function openEnvelope(){
+  if (cover.classList.contains("opened")) return;
+  cover.classList.add("opened");
+  if (navigator.vibrate) navigator.vibrate(18);
+  setTimeout(()=> window.scrollTo({ top: secs[1].offsetTop, behavior: "smooth" }), 1500);
+}
+$(".seal", cover).addEventListener("click", openEnvelope);
+
+/* 엽서 뒤집기 */
+const deck = $(".deck"), pcs = $$(".pc", deck), done = $(".deck-done", deck);
+let di = 0;
+function deckStep(){
+  if (di >= pcs.length) return;
+  const pc = pcs[di];
+  if (!pc.classList.contains("flip")) { pc.classList.add("flip"); return; }  // 첫 장만: 앞면 → 메시지
+  pc.classList.add("gone"); di++;  // 다음 장은 이미 메시지가 보이는 상태
+  if (di < pcs.length) $("#deckNo").textContent = di + 1; else done.classList.add("on");
+}
+deck.addEventListener("click", e => { if (e.target.id !== "deckAgain") deckStep(); });
+deck.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); deckStep(); } });
+$("#deckAgain").addEventListener("click", e => { e.stopPropagation(); pcs.forEach((p,i) => { p.classList.remove("gone"); p.classList.toggle("flip", i > 0); }); di = 0; $("#deckNo").textContent = 1; done.classList.remove("on"); });
+$("#again").addEventListener("click", () => { cover.classList.remove("opened"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+/* 장면 진입 */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const s = e.target;
+  if (!e.isIntersecting) return;
+  s.classList.add("in");
+  $$("[data-c]", s).forEach(el => { if (!el.closest(".score")) countUp(el); });
+  $$(".tally i", s).forEach(i => i.style.width = i.dataset.w + "%");
+  if (s.classList.contains("vote")) s.classList.add("stamped");
+  
+}), { threshold: .3 });
+secs.forEach(s => io.observe(s));
+
+/* 스크롤에 묶인 움직임 */
+const unfold = $(".unfold"), panels = $$(".panel", unfold), words = $$("[data-w]", unfold);
+const score = $(".score"), srows = $$(".srow", score), bignum = $(".bignum", score);
+const wall = $(".wall"), memos = $$(".memo", wall);
+const flow = $(".flow"), lanes = $$(".lane", flow);
+let ticking = false;
+function progress(s){ const r = s.getBoundingClientRect(), len = s.offsetHeight - innerHeight; return len > 0 ? clamp(-r.top/len) : clamp(1 - r.top/innerHeight); }
+function frame(){
+  ticking = false;
+  const vh = innerHeight, y = scrollY;
+  // 진행 막대
+  let cur = 0;
+  secs.forEach((s,i) => { const top = s.offsetTop, h = Math.max(s.offsetHeight, vh); const f = clamp((y + vh*.5 - top)/h); $$("#bar b")[i].style.setProperty("--f", f); if (f > 0) cur = i; });
+  $("#bar").classList.toggle("light", secs[cur].matches(".score,.wall,.ps,.cards"));
+  // 봉투: 스크롤로 내려도 열림
+  if (y > vh*.25) cover.classList.add("opened");
+  // 편지 펼치기
+  const pu = progress(unfold);
+  const a = clamp(pu/0.35), b = clamp((pu-0.35)/0.35);
+  panels[0].style.transform = `rotateX(${-178*(1-a)}deg)`; panels[0].style.setProperty("--sh", (.25*(1-a)).toFixed(3));
+  panels[2].style.transform = `rotateX(${178*(1-b)}deg)`; panels[2].style.setProperty("--sh", (.25*(1-b)).toFixed(3));
+  panels[0].style.opacity = a > .02 ? 1 : 0; panels[2].style.opacity = b > .02 ? 1 : 0;
+  const shown = Math.floor(clamp((pu-0.12)/0.75) * (words.length + .99));
+  words.forEach((w,i) => w.classList.toggle("on", i < shown));
+  // 점수: 진입하면 숫자, 스크롤로 봉투 채우기
+  const ps = progress(score);
+  if (ps > 0.05 && !bignum.dataset.done) { countUp(bignum); bignum.addEventListener("counted", () => { score.classList.add("stamped"); $(".col", score).classList.add("shake"); }, { once: true }); }
+  srows.forEach((r,k) => { const on = +r.dataset.on, n = Math.floor(clamp((ps - 0.15 - k*0.08)/0.35) * 10); $$("i", r).forEach((el,j) => el.classList.toggle("on", j < Math.min(on, n))); });
+  // 메모 날아오기
+  const pw = progress(wall), n = memos.length;
+  memos.forEach((m,i) => {
+    const t = clamp((pw - 0.05 - i*(0.7/n)) / (0.7/n));
+    const x = +m.dataset.x, yy = +m.dataset.y, r = +m.dataset.r;
+    m.style.left = x + "vw"; m.style.top = yy + "%";
+    m.style.transform = `translate(${(1-t)*(i%2?60:-60)}vw, ${(1-t)*40}vh) rotate(${r + (1-t)*(i%2?25:-25)}deg) scale(${.9+.1*t})`;
+    m.style.opacity = t > 0 ? 1 : 0;
+  });
+  // 흐르는 글자
+  const pf = progress(flow);
+  lanes.forEach((l,i) => { const d = +l.dataset.dir; l.style.transform = `translateX(${d > 0 ? -60 + pf*45 : -10 - pf*45}%)`; });
+}
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+addEventListener("resize", frame);
+frame();
+</script>
+</body>
+</html>
