@@ -242,7 +242,8 @@ const DATA = {
     hero:    { src: "img/01.jpg", pos: "31% 50%" },
     morning: { src: "img/02.jpg", pos: "46% 50%", time: "09:44", kick: "MORNING", cap: "조별로 둘러앉아\n첫 방향을 정하던 아침" },
     making:  { src: "img/03.jpg", pos: "52% 40%", kick: "AFTERNOON", cap: "화면 위에서\n홈이 모양을 갖춰 갔어요" },
-    final:   { src: "img/04.jpg", pos: "40% 50%", kick: "BEFORE 18:00", cap: "제출 전,\n다 같이 들여다본 마지막 화면" }
+    final:   { src: "img/04.jpg", pos: "40% 50%", kick: "BEFORE 18:00", cap: "제출 전,\n다 같이 들여다본 마지막 화면" },
+    vote:    { src: "img/05.jpg", pos: "45% 50%", kick: "AFTER GAME DAY", cap: "구성원들이 직접 시안을 써 보고\n한 표씩 남겼어요" }
   }
 };
 /* ===== 데이터 끝 ===== */
@@ -326,6 +327,9 @@ add("ps-s", "off", `<div class="wrap full">
   <h2 class="big rv">${lines("그리고 추신,\n여기서는\n조금 막혔어요")}</h2>
   ${DATA.blocks.map(g=>`<div class="ps fade rv"><div class="h"><span class="tag">${esc(g.tag)}</span><span class="n">${g.items.length}명</span></div>${g.items.map(t=>`<p>${esc(t)}</p>`).join("")}</div>`).join("")}</div>`);
 
+/* 8-1 사진: 마지막 화면 */
+add("photo", "navy", photo(P.final));
+
 /* 9 흐르는 단어 */
 const ch = DATA.changes, topW = ch[0], rest = ch.slice(1).map(c=>c.word);
 const lane = arr => arr.map(esc).join("  ·  ");
@@ -345,8 +349,8 @@ add("reply", "navy", `<div class="wrap full">
   <div class="fb fade rv"><p class="h ch">이건 바꿔 주세요</p>${DATA.facilitator.change.map(t=>`<p class="i c"><span>→</span>${esc(t)}</p>`).join("")}</div>
   <p class="sign fade rv">진행자는 이 편지를 다음 게임데이에 그대로 반영할게요</p></div>`);
 
-/* 11 사진: 마지막 */
-add("photo", "navy", photo(P.final));
+/* 11 사진: 투표하는 구성원 */
+add("photo", "navy", photo(P.vote));
 
 /* 12 투표 */
 const vt = DATA.vote, vmax = Math.max(...vt.options.map(o=>o.votes));
