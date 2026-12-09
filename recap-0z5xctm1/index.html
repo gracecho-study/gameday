@@ -241,8 +241,8 @@ const DATA = {
   photos: {
     hero:    { src: "img/01.jpg", pos: "31% 50%" },
     morning: { src: "img/02.jpg", pos: "46% 50%", time: "09:44", kick: "MORNING", cap: "조별로 둘러앉아\n첫 방향을 정하던 아침" },
-    making:  { src: "img/03.jpg", pos: "52% 40%", kick: "AFTERNOON", cap: "화면 위에서\n홈이 모양을 갖춰 갔어요" },
-    final:   { src: "img/04.jpg", pos: "40% 50%", kick: "BEFORE 18:00", cap: "제출 전,\n다 같이 들여다본 마지막 화면" },
+    making:  { src: "img/03.jpg", pos: "52% 40%", kick: "AFTERNOON", cap: "피그마로\n시안을 다듬던 오후" },
+    final:   { src: "img/04.jpg", pos: "40% 50%", kick: "BEFORE 18:00", cap: "제출 전,\n함께 확인한 화면" },
     vote:    { src: "img/05.jpg", pos: "45% 50%", kick: "AFTER GAME DAY", cap: "구성원들이 직접 시안을 써 보고\n한 표씩 남겼어요" }
   }
 };
@@ -284,20 +284,17 @@ add("hero", "navy", `
 /* 2 편지 */
 const hrs = (+DATA.end.slice(0,2)) - (+DATA.start.slice(0,2));
 add("letter", "navy", `<div class="wrap full">
-  <p class="eyebrow rv"><span class="ln"><span>DEAR. 함께 달린 동료들</span></span></p>
   <h2 class="big rv">${lines(`12월 8일 화요일\n아침 9시,\n5층 Re:LAB에\n*${people(DATA.participants)}*이 모였어요.`)}</h2>
-  <p class="body rv">${lines("하루 동안 홈 화면 두 개를 만들고,\n그날 느낀 것을 한 통에 모았어요.", .3)}</p>
-  <p class="sign fade rv" style="--d:.5s">게임데이 진행자 드림</p></div>`);
+  <p class="body rv">${lines("하루 동안 홈 화면 두 개를 만들고,\n그날 느낀 것을 한 통에 모았어요.", .3)}</p></div>`);
 
 /* 3 숫자로 본 하루 */
 const stat = (n, unit, lab) => `<div class="stat rv fade"><b class="num"><span data-c="${n}">0</span><small>${unit}</small></b><span class="lab">${lab}</span></div>`;
 add("stats", "navy", `<div class="wrap full">
   <p class="eyebrow rv"><span class="ln"><span>숫자로 본 하루</span></span></p>
   ${stat(hrs, "시간", `${DATA.start}<br>→ ${DATA.end}`)}
-  ${stat(DATA.participants, "명", "함께 달린<br>동료")}
-  ${stat(DATA.teams, "개 조", "두 팀이<br>각자의 시안")}
-  ${stat(DATA.teams, "개", "새로 그린<br>홈 화면")}
-  ${stat(DATA.respondents, "통", "도착한<br>회고 편지")}</div>`);
+  ${stat(DATA.participants, "명", "참여")}
+  ${stat(DATA.teams, "개 조", "조마다<br>홈 화면 시안 1개")}
+  ${stat(DATA.respondents, "명", "회고 응답")}</div>`);
 
 /* 4 사진: 아침 */
 add("photo", "navy", photo(P.morning));
@@ -316,7 +313,6 @@ add("score", "off", `<div class="wrap full">
 /* 6 몰입한 순간 */
 add("quotes", "navy", `<div class="wrap full">
   <h2 class="big rv">${lines("시간 가는 줄\n몰랐던 순간")}</h2>
-  <p class="sub fade rv">우리가 가장 몰입했던 때</p>
   ${DATA.moments.map(q=>`<blockquote class="q fade rv"><span class="qm">“</span><p>${esc(q)}</p></blockquote>`).join("")}</div>`);
 
 /* 7 사진: 오후 */
@@ -347,7 +343,7 @@ add("reply", "navy", `<div class="wrap full">
   <h2 class="big rv">${lines("To.\n진행자에게")}</h2>
   <div class="fb fade rv"><p class="h">계속해 주세요</p>${DATA.facilitator.keep.map(t=>`<p class="i"><span>✓</span>${esc(t)}</p>`).join("")}</div>
   <div class="fb fade rv"><p class="h ch">이건 바꿔 주세요</p>${DATA.facilitator.change.map(t=>`<p class="i c"><span>→</span>${esc(t)}</p>`).join("")}</div>
-  <p class="sign fade rv">진행자는 이 편지를 다음 게임데이에 그대로 반영할게요</p></div>`);
+  <p class="sign fade rv">다음 게임데이에 반영할게요</p></div>`);
 
 /* 11 사진: 투표하는 구성원 */
 add("photo", "navy", photo(P.vote));
@@ -365,7 +361,7 @@ add("vote", "navy", `<div class="wrap full">
 const L = DATA.letters, nL = L.length;
 const stackT = k => `translate(0,${Math.min(k,3)*10}px) scale(${1 - Math.min(k,3)*.04})`;
 add("cards", "off", `<div class="wrap full">
-  <h2 class="big rv">${lines(`함께 달린 우리에게\n엽서 *${nL}통*이 왔어요`)}</h2>
+  <h2 class="big rv">${lines(`동료들이 남긴\n엽서 *${nL}통*`)}</h2>
   <p class="sub fade rv">탭할 때마다 다음 엽서가 보여요</p>
   <div class="deck" role="button" tabindex="0" aria-label="엽서 넘기기">
     ${L.map((t,i)=>`<div class="card msg" style="z-index:${nL-i};transform:${stackT(i+1)}"><span class="no">${String(i+1).padStart(2,"0")} / ${String(nL).padStart(2,"0")}</span><p>${esc(t)}</p><span class="fr">From. 함께 달린 동료</span></div>`).reverse().join("")}
@@ -376,9 +372,7 @@ add("cards", "off", `<div class="wrap full">
 
 /* 14 마무리 */
 add("end", "navy", `<div class="wrap full">
-  <p class="eyebrow rv"><span class="ln"><span>SEE YOU AGAIN</span></span></p>
-  <h2 class="giant rv">${lines("또\n만나요")}</h2>
-  <p class="body rv">${lines("다음 게임데이에서,\n오늘보다 조금 더 나은 하루로.", .3)}</p>
+  <h2 class="big rv">${lines("다음 게임데이에서\n또 만나요")}</h2>
   <button class="again fade rv" id="again">처음부터 다시 열기</button></div>`);
 
 /* ===== 그리기 ===== */
