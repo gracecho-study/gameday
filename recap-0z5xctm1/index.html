@@ -8,15 +8,15 @@
 <title>게임데이 리캡</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/01.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/01.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/SpoqaHanSansNeo-Bold.woff2" crossorigin>
 <style>
 /* 방향: 큰 글씨 + 색면 하나. 소품 없음.
    색: 남색 0A1C31 바탕, 흰 글씨, 회사 초록 30B566 하나. 밝은 장면은 미색 바탕에 남색 글씨
    글꼴: 스포카 한 산스 네오(굵게, 자간 좁게) + 인용은 명조(Noto Serif KR)
    움직임은 네 가지만: 줄 단위로 밀려 올라오기 · 숫자 올라가기 · 사진이 열리며 천천히 흐르기 · 큰 단어 옆으로 흐르기 */
 @font-face{font-family:"Spoqa";font-weight:400;font-display:swap;src:url("../fonts/SpoqaHanSansNeo-Regular.woff2") format("woff2")}
-@font-face{font-family:"Spoqa";font-weight:500;font-display:swap;src:url("../fonts/SpoqaHanSansNeo-Medium.woff2") format("woff2")}
 @font-face{font-family:"Spoqa";font-weight:700;font-display:swap;src:url("../fonts/SpoqaHanSansNeo-Bold.woff2") format("woff2")}
 :root{
   --navy:#0a1c31; --off:#f4f2ed; --green:#30b566; --green-l:#6fd496;
@@ -74,7 +74,7 @@ em{font-style:normal;color:var(--acc)}
 #intro h1{font-weight:700;font-size:clamp(52px,16vw,76px);line-height:1.04;letter-spacing:-.05em}
 #intro .from{font-size:15px;color:var(--w6);margin-top:22px}
 #intro .bot{display:flex;align-items:center;gap:16px}
-.seal{position:relative;width:74px;height:74px;border-radius:50%;background:var(--green);color:var(--w);font-family:var(--serif);font-weight:700;font-size:28px;flex:none;transition:transform .25s ease}
+.seal{position:relative;width:74px;height:74px;border-radius:50%;background:var(--green);color:var(--w);font-family:var(--sans);font-weight:700;font-size:28px;flex:none;transition:transform .25s ease}
 .seal:before,.seal:after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--green);animation:ring 2.4s ease-out infinite}
 .seal:after{animation-delay:1.2s}
 @keyframes ring{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.9);opacity:0}}
@@ -125,7 +125,7 @@ em{font-style:normal;color:var(--acc)}
 
 /* 인용 */
 .q{margin-top:44px}
-.q .qm{display:block;font-family:var(--serif);font-weight:700;font-size:60px;line-height:.6;color:var(--green);height:30px}
+.q .qm{display:block;font-family:var(--serif);font-weight:500;font-size:60px;line-height:.6;color:var(--green);height:30px}
 .q p{font-family:var(--serif);font-weight:500;font-size:clamp(22px,6.2vw,26px);line-height:1.6;letter-spacing:-.02em}
 
 /* 추신 */
@@ -197,9 +197,7 @@ em{font-style:normal;color:var(--acc)}
 <div id="intro">
   <div class="top"><span>GAME DAY RECAP</span><span>2026.12.08</span></div>
   <div class="mid">
-    <p class="to">To.</p>
     <h1 id="introTo"></h1>
-    <p class="from">From. 게임데이 진행자</p>
   </div>
   <div class="bot"><button class="seal" id="seal" aria-label="봉인을 눌러 열기">G</button><p class="hint">봉인을 눌러<br>열어 보세요</p></div>
 </div>
@@ -237,13 +235,13 @@ const DATA = {
     "하루 만에 이걸 만들다니, 다음에도 같이 해요",
     "다들 너무 멋졌어요. 수고 많으셨어요!"
   ],
-  /* 사진: pos = 폰 화면에서 잘릴 때 남길 위치(가로% 세로%) */
+  /* 사진: 화면에 보이는 영역만 잘라 webp로 저장해 둠(용량 절약). pos는 미세 조정용 */
   photos: {
-    hero:    { src: "img/01.jpg", pos: "31% 50%" },
-    morning: { src: "img/02.jpg", pos: "46% 50%", time: "09:44", kick: "MORNING", cap: "조별로 둘러앉아\n첫 방향을 정하던 아침" },
-    making:  { src: "img/03.jpg", pos: "52% 40%", kick: "AFTERNOON", cap: "피그마로\n시안을 다듬던 오후" },
-    final:   { src: "img/04.jpg", pos: "40% 50%", kick: "BEFORE 18:00", cap: "제출 전,\n함께 확인한 화면" },
-    vote:    { src: "img/05.jpg", pos: "45% 50%", kick: "AFTER GAME DAY", cap: "구성원들이 직접 시안을 써 보고\n한 표씩 남겼어요" }
+    hero:    { src: "img/01.webp", pos: "50% 50%" },
+    morning: { src: "img/02.webp", pos: "50% 50%", time: "09:44", kick: "MORNING", cap: "조별로 둘러앉아\n첫 방향을 정하던 아침" },
+    making:  { src: "img/03.webp", pos: "50% 50%", kick: "AFTERNOON", cap: "피그마로\n시안을 다듬던 오후" },
+    snack:   { src: "img/06.webp", pos: "50% 50%", kick: "BREAK", cap: "타이머 옆에\n놓아 둔 간식" },
+    vote:    { src: "img/05.webp", pos: "50% 50%", kick: "AFTER GAME DAY", cap: "구성원들이 직접 시안을 써 보고\n한 표씩 남겼어요" }
   }
 };
 /* ===== 데이터 끝 ===== */
@@ -266,14 +264,14 @@ const lines = (t, d=0) => String(t).split("\n").map((l,i) => `<span class="ln"><
 const S = [];
 const add = (cls, bg, inner) => S.push(`<section class="scene ${cls}" data-bg="${bg}">${inner}</section>`);
 const P = DATA.photos;
-const photo = (p) => `<div class="wrap"><figure class="ph rv"><img src="${p.src}" alt="" loading="lazy" style="object-position:${p.pos}">${p.time?`<div class="time">${esc(p.time)}</div>`:""}</figure>
+const photo = (p) => `<div class="wrap"><figure class="ph rv"><img src="${p.src}" alt="" loading="lazy" decoding="async" style="object-position:${p.pos}">${p.time?`<div class="time">${esc(p.time)}</div>`:""}</figure>
   <p class="cap rv"><small class="fade">${esc(p.kick||"")}</small>${lines(p.cap)}</p></div>`;
 
 $("#introTo").innerHTML = `함께 달린<br>${people(DATA.participants)}에게`;
 
 /* 1 표지 */
 add("hero", "navy", `
-  <div class="pic"><img src="${P.hero.src}" alt="" style="object-position:${P.hero.pos}"></div>
+  <div class="pic"><img src="${P.hero.src}" alt="" fetchpriority="high" style="object-position:${P.hero.pos}"></div>
   <div class="txt wrap rv" id="heroTxt">
     <p class="eyebrow fade">LAPLAY · 메인홈 개편 GAME DAY</p>
     <h1 class="giant">${lines("12.08", .1)}</h1>
@@ -293,8 +291,7 @@ add("stats", "navy", `<div class="wrap full">
   <p class="eyebrow rv"><span class="ln"><span>숫자로 본 하루</span></span></p>
   ${stat(hrs, "시간", `${DATA.start}<br>→ ${DATA.end}`)}
   ${stat(DATA.participants, "명", "참여")}
-  ${stat(DATA.teams, "개 조", "조마다<br>홈 화면 시안 1개")}
-  ${stat(DATA.respondents, "명", "회고 응답")}</div>`);
+  ${stat(DATA.teams, "개 조", "조마다<br>홈 화면 시안 1개")}</div>`);
 
 /* 4 사진: 아침 */
 add("photo", "navy", photo(P.morning));
@@ -323,9 +320,6 @@ add("ps-s", "navy", `<div class="wrap full">
   <h2 class="big rv">${lines("여기서는\n조금 막혔어요")}</h2>
   ${DATA.blocks.map(g=>`<div class="ps fade rv"><div class="h"><span class="tag">${esc(g.tag)}</span><span class="n">${g.items.length}명</span></div>${g.items.map(t=>`<p>${esc(t)}</p>`).join("")}</div>`).join("")}</div>`);
 
-/* 8-1 사진: 마지막 화면 */
-add("photo", "navy", photo(P.final));
-
 /* 9 흐르는 단어 */
 const ch = DATA.changes, topW = ch[0], rest = ch.slice(1).map(c=>c.word);
 const lane = arr => arr.map(esc).join("  ·  ");
@@ -339,7 +333,7 @@ add("flow", "green", `<div class="full" style="padding-left:0;padding-right:0">
   <div class="wrap"><p class="cnt fade rv"><b>"${esc(topW.word)}"</b><br>${topW.n}명이 가장 먼저 꼽았어요</p></div></div>`);
 
 /* 10 진행자에게 */
-add("reply", "navy", `<div class="wrap full">
+add("reply", "navy", `<div class="photo">${photo(P.snack)}</div><div class="wrap full" style="padding-top:40px">
   <h2 class="big rv">${lines("To.\n진행자에게")}</h2>
   <div class="fb fade rv"><p class="h">계속해 주세요</p>${DATA.facilitator.keep.map(t=>`<p class="i"><span>✓</span>${esc(t)}</p>`).join("")}</div>
   <div class="fb fade rv"><p class="h ch">이건 바꿔 주세요</p>${DATA.facilitator.change.map(t=>`<p class="i c"><span>→</span>${esc(t)}</p>`).join("")}</div>
