@@ -117,10 +117,10 @@ em{font-style:normal;color:var(--acc)}
 .srows{margin-top:40px}
 .srow{margin-bottom:20px}
 .srow .sl{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--fg6);margin-bottom:9px;line-height:1.4}
-.srow .sl b{color:var(--fg);font-weight:700;flex:none}
-.dots{display:flex;gap:6px}
-.dots i{flex:1;max-width:26px;aspect-ratio:1;border-radius:50%;background:var(--fg2);transform:scale(.6);transition:background-color .35s ease,transform .5s var(--ease)}
-.dots i.on{background:var(--green);transform:scale(1)}
+.srow .sl b{color:var(--fg);font-weight:700;flex:none;font-size:22px;line-height:1;letter-spacing:-.03em}
+.dots{display:flex;gap:10px}
+.dots i{position:relative;width:clamp(30px,9vw,40px);aspect-ratio:1;border-radius:50%;background:var(--fg2);overflow:hidden}
+.dots i b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--green);transition:width .7s var(--ease)}
 .legend{font-size:12px;color:var(--fg6);margin-top:4px}
 
 /* 인용 */
@@ -209,11 +209,11 @@ const DATA = {
   date: "2026.12.08", place: "5F Re:LAB",
   participants: 10, teams: 2, start: "09:00", end: "18:00", respondents: 10,
   scores: [
-    { label: "전반적으로 만족해요", values: [5,4,5,4,4,5,3,4,5,4] },
-    { label: "또 참여하고 싶어요", values: [5,5,4,4,5,5,3,4,5,5] },
-    { label: "무엇을 만들고 어떻게 평가받는지 분명했어요", values: [4,3,4,4,3,5,3,4,4,3] },
-    { label: "하루 시간 배분이 적절했어요", values: [3,3,4,2,3,4,3,3,4,3] },
-    { label: "막혔을 때 도움을 받을 수 있었어요", values: [5,4,4,5,4,5,4,4,5,4] }
+    { label: "전반적으로 만족해요", values: [4,5,3,3,4,4,3,4,5,4] },
+    { label: "또 참여하고 싶어요", values: [4,5,3,2,3,3,1,3,5,4] },
+    { label: "무엇을 만들고 어떻게 평가받는지 분명했어요", values: [3,4,2,4,3,2,2,3,4,2] },
+    { label: "하루 시간 배분이 적절했어요", values: [2,5,1,1,3,4,2,3,3,3] },
+    { label: "막혔을 때 도움을 받을 수 있었어요", values: [3,5,3,2,4,2,1,3,4,3] }
   ],
   moments: [
     "프로토타입이 처음 폰에서 움직였을 때 다 같이 소리 질렀던 순간",
@@ -296,16 +296,12 @@ add("stats", "navy", `<div class="wrap full">
 /* 4 사진: 아침 */
 add("photo", "navy", photo(P.morning));
 
-/* 5 만족도 */
-const s0 = DATA.scores[0].values, again = DATA.scores[1].values;
-const againPct = Math.round(again.filter(v=>v>=4).length/again.length*100);
+/* 5 점수: 문항마다 동그라미 다섯 개를 두고 평균만큼 채움(4점 이상 몇 명 식으로 세지 않음) */
 add("score", "navy", `<div class="wrap full">
-  <p class="eyebrow rv"><span class="ln"><span>게임데이 전반 만족도</span></span></p>
-  <div class="mega rv" data-act="score"><span data-c="${mean(s0).toFixed(1)}" data-dec="1">0</span><small>/ 5</small></div>
-  <div><span class="pill fade rv" style="--d:.9s">또 참여하고 싶어요 ${againPct}%</span></div>
-  <div class="srows">${DATA.scores.map(s=>{const on=s.values.filter(v=>v>=4).length;return `
-    <div class="srow rv fade"><div class="sl"><span>${esc(s.label)}</span><b>${s.values.length}명 중 ${on}명</b></div><div class="dots" data-on="${on}">${s.values.map(()=>"<i></i>").join("")}</div></div>`}).join("")}
-    <p class="legend">점 하나가 한 사람, 초록은 4점 이상을 준 사람이에요</p></div></div>`);
+  <h2 class="big rv">${lines("점수로 본\n게임데이")}</h2>
+  <div class="srows">${DATA.scores.map(s=>{const m=mean(s.values);return `
+    <div class="srow rv fade"><div class="sl"><span>${esc(s.label)}</span><b>${m.toFixed(1)}</b></div><div class="dots">${[0,1,2,3,4].map(j=>`<i><b data-w="${Math.round(clamp(m-j)*100)}%"></b></i>`).join("")}</div></div>`}).join("")}
+    <p class="legend">동그라미 다섯 개가 5점, 채워진 만큼이 평균 점수예요</p></div></div>`);
 
 /* 6 몰입한 순간 */
 add("quotes", "navy", `<div class="wrap full">
@@ -415,15 +411,12 @@ deck.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") 
 $("#deckAgain").addEventListener("click", e => { e.stopPropagation(); cards.forEach(c => c.classList.remove("gone")); di = 0; layout(); $("#deckNo").textContent = 0; done.classList.remove("on"); });
 
 /* 화면에 들어오면 한 번 재생 */
-function scoreIn(){
-  $$(".dots", $(".score")).forEach((d,k) => { const on = +d.dataset.on; $$("i", d).forEach((el,j) => { if (j < on) { el.style.transitionDelay = (0.9 + k*0.12 + j*0.045) + "s"; el.classList.add("on"); } }); });
-}
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   const el = e.target; el.classList.add("in"); io.unobserve(el);
   $$("[data-c]", el).forEach(countUp);
   $$(".bar i", el).forEach(i => i.style.width = i.dataset.w + "%");
-  if (el.dataset.act === "score") scoreIn();
+  $$(".dots b", el).forEach((b,j) => { b.style.transitionDelay = (0.35 + j*0.12) + "s"; b.style.width = b.dataset.w; });
 }), { threshold: .18, rootMargin: "0px 0px -6% 0px" });
 $$(".rv").filter(el => el.id !== "heroTxt").forEach(el => io.observe(el));
 
